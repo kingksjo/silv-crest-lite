@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="Silver Crest 8 L food processor electrical, thermal, and 3D drive simulator comparing the existing brushed universal motor with a proposed 4:1 brushless head.">
+<meta name="description" content="Silver Crest 8 L food processor drive simulator comparing the brushed universal motor against a proposed 4:1 brushless head with 3D inspection and electrical schematics.">
 <title>Silver Crest 8 L · Processor Simulator</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141719'/%3E%3Cpath fill='white' d='M14 14Q7 8 15 3L17 14Q25 7 29 15L18 17Q25 25 17 29L15 18Q7 25 3 17Z'/%3E%3C/svg%3E">
 <style>
@@ -16,24 +16,27 @@
 }
 
 :root {
-  --bg: #0a0b0d;
-  --surface: #121418;
-  --surface-2: #181b20;
-  --surface-hover: #1e2229;
-  --rule: rgba(255, 255, 255, 0.085);
-  --rule-strong: rgba(255, 255, 255, 0.16);
-  --edge: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --frost: #f2f5fa;
-  --text: #d4dae3;
-  --muted: #939ba8;
-  --dim: #68707d;
-  --steel: #9db4cc;
-  --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+  --bg: #0f1114;
+  --surface: #16191e;
+  --surface-hover: #1d2128;
+  --studio-top: #3e4247;
+  --studio-mid: #31353a;
+  --studio-low: #262a30;
+  --rule: rgba(255, 255, 255, 0.1);
+  --rule-strong: rgba(255, 255, 255, 0.18);
+  --frost: #f4f7fb;
+  --text: #dce2ea;
+  --muted: #a2aab6;
+  --hero-muted: #ced5df;
+  --accent: #d88952;
   --sans: Geist, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
+
+  /* Strict 3-size body scale below hero */
+  --text-heading: 1.75rem;
+  --text-body: 0.9375rem;
+  --text-sm: 0.875rem;
 }
 
 *, *::before, *::after {
@@ -48,11 +51,12 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background:
-    radial-gradient(ellipse 75% 42% at 50% -6%, rgba(145, 168, 196, 0.09), transparent 68%),
-    var(--bg);
+  background: var(--bg);
   color: var(--text);
-  font: 15px/1.6 var(--sans);
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -86,24 +90,32 @@ figure {
 }
 
 :focus-visible {
-  outline: 2px solid var(--steel);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
 .wrap {
-  width: min(1140px, calc(100% - 48px));
+  width: min(1160px, calc(100% - 56px));
   margin: 0 auto;
 }
 
-/* Header */
+/* Fixed borderless header over hero; gains clean surface separation on scroll */
 .topbar {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 40;
-  background: rgba(10, 11, 13, 0.78);
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  transition: background-color 0.22s var(--ease), border-color 0.22s var(--ease), backdrop-filter 0.22s var(--ease);
+}
+
+.topbar.scrolled {
+  background: rgba(15, 17, 20, 0.86);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--rule);
+  border-bottom-color: var(--rule);
 }
 
 .topbar-inner {
@@ -111,7 +123,7 @@ figure {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 24px;
 }
 
 .brand {
@@ -119,41 +131,28 @@ figure {
   align-items: center;
   gap: 11px;
   color: var(--frost);
-  font-weight: 560;
-  font-size: 15px;
-  letter-spacing: -0.02em;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
 }
 
-.brand-mark {
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
-  background: var(--surface-2);
-  border: 1px solid var(--rule-strong);
-  box-shadow: var(--edge);
-  display: grid;
-  place-items: center;
-  color: var(--frost);
+.brand svg {
   flex: none;
-}
-
-.brand-code {
-  font: 500 11px/1 var(--mono);
-  letter-spacing: 0.06em;
-  color: var(--dim);
-  padding-left: 10px;
-  border-left: 1px solid var(--rule-strong);
+  color: var(--frost);
 }
 
 .topnav {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 28px;
 }
 
 .topnav-link {
-  font-size: 13.5px;
-  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 460;
+  color: var(--hero-muted);
+  white-space: nowrap;
   transition: color 0.18s var(--ease);
 }
 
@@ -161,448 +160,348 @@ figure {
   color: var(--frost);
 }
 
-/* Hero — side-by-side desktop split */
+/* Full-bleed studio hero bleeding seamlessly to y = 0 */
 .hero {
-  padding: clamp(32px, 4.2vw, 52px) 0 36px;
-}
-
-.hero-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
-  gap: clamp(28px, 4.5vw, 56px);
-  align-items: center;
-}
-
-.hero-copy {
+  position: relative;
+  width: 100%;
+  min-height: min(100dvh, 880px);
+  padding: 84px 0 36px;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  justify-content: space-between;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 62%, rgba(120, 132, 146, 0.22), transparent 72%),
+    linear-gradient(180deg, var(--studio-top) 0%, var(--studio-mid) 56%, var(--studio-low) 84%, var(--bg) 100%);
+  overflow: hidden;
 }
 
-.kicker {
-  font: 500 11.5px/1.4 var(--mono);
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-  color: var(--steel);
-  margin: 0 0 12px;
+.hero-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  flex: 1;
+  justify-content: center;
+}
+
+.hero-head {
+  max-width: 780px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 2;
 }
 
 h1 {
-  margin: 0 0 16px;
+  margin: 0 0 14px;
   color: var(--frost);
-  font-size: clamp(36px, 4.3vw, 56px);
-  font-weight: 540;
+  font-size: clamp(3rem, 6.2vw, 5rem);
+  font-weight: 560;
   letter-spacing: -0.045em;
-  line-height: 1.04;
+  line-height: 0.96;
 }
 
-.hero-copy p {
+.hero-lead {
   margin: 0 0 24px;
-  max-width: 44ch;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.6;
+  max-width: 52ch;
+  color: var(--hero-muted);
+  font-size: var(--text-body);
+  line-height: 1.55;
 }
 
-.actions {
+.hero-actions {
   display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
   flex-wrap: wrap;
-  gap: 10px;
 }
 
-.btn {
+.btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 9px;
-  height: 43px;
-  padding: 0 19px;
-  border-radius: 9px;
-  font-size: 14px;
-  font-weight: 540;
-  letter-spacing: -0.01em;
-  transition: background 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
-}
-
-.btn svg {
-  transition: transform 0.22s var(--ease);
-}
-
-.btn:hover svg.arrow {
-  transform: translate(2px, -2px);
-}
-
-.btn-primary {
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
   background: var(--frost);
-  color: #0a0b0d;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(242, 245, 250, 0.08);
+  color: #0e1013;
+  font-size: var(--text-body);
+  font-weight: 560;
+  letter-spacing: -0.01em;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+  transition: background-color 0.18s var(--ease), transform 0.18s var(--ease), box-shadow 0.18s var(--ease);
 }
 
 .btn-primary:hover {
   background: #ffffff;
   transform: translateY(-1px);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5), 0 12px 28px rgba(242, 245, 250, 0.13);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36);
 }
 
-.btn-secondary {
-  background: var(--surface-2);
-  color: var(--frost);
-  border: 1px solid var(--rule-strong);
-  box-shadow: var(--edge);
+.btn-primary svg,
+.hero-link svg {
+  transition: transform 0.2s var(--ease);
 }
 
-.btn-secondary:hover {
-  background: var(--surface-hover);
-  border-color: rgba(255, 255, 255, 0.28);
-  transform: translateY(-1px);
+.btn-primary:hover svg,
+.hero-link:hover svg {
+  transform: translate(2px, -2px);
 }
 
-/* Hero Showcase Frame */
-.hero-plate {
-  position: relative;
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  border: 1px solid var(--rule);
-  box-shadow:
-    var(--edge),
-    0 20px 54px rgba(0, 0, 0, 0.52);
-  overflow: hidden;
-  transition: border-color 0.22s var(--ease), box-shadow 0.22s var(--ease);
-}
-
-.hero-plate:hover {
-  border-color: rgba(255, 255, 255, 0.22);
-  box-shadow:
-    var(--edge),
-    0 24px 64px rgba(0, 0, 0, 0.6);
-}
-
-.plate-trigger {
-  position: relative;
-  display: block;
-  width: 100%;
-  text-align: left;
-  overflow: hidden;
-  background: #23262b;
-}
-
-.plate-trigger img {
-  width: 100%;
-  aspect-ratio: 2048 / 1300;
-  object-fit: cover;
-  transition: transform 0.6s var(--ease);
-}
-
-.plate-trigger:hover img {
-  transform: scale(1.02);
-}
-
-.plate-badge {
-  position: absolute;
-  right: 14px;
-  bottom: 14px;
+.hero-link {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 8px 13px;
-  border-radius: 999px;
-  background: rgba(10, 11, 13, 0.72);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: var(--frost);
-  font-size: 12px;
+  gap: 6px;
+  font-size: var(--text-body);
   font-weight: 500;
-  letter-spacing: -0.01em;
-  transition: background 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.2s var(--ease);
-}
-
-.plate-trigger:hover .plate-badge {
-  background: rgba(18, 20, 24, 0.92);
-  border-color: rgba(255, 255, 255, 0.34);
-  transform: translateY(-1px);
-}
-
-.mono {
-  font-family: var(--mono);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Spec strip */
-.specs {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-top: 28px;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  box-shadow: var(--edge);
-  overflow: hidden;
-}
-
-.spec {
-  padding: 14px 20px;
-  border-right: 1px solid var(--rule);
-}
-
-.spec:last-child {
-  border-right: 0;
-}
-
-.spec-val {
-  display: block;
   color: var(--frost);
-  font-size: 15px;
-  font-weight: 540;
-  letter-spacing: -0.02em;
-  margin-bottom: 3px;
+  padding: 8px 2px;
+  border-bottom: 1px solid rgba(244, 247, 251, 0.36);
+  transition: border-color 0.18s var(--ease), color 0.18s var(--ease);
 }
 
-.spec-label {
+.hero-link:hover {
+  border-bottom-color: var(--frost);
+}
+
+/* Seamless full-width studio subject stage */
+.hero-stage {
+  position: relative;
+  width: min(920px, 100%);
+  margin: 18px auto 0;
+}
+
+.hero-stage-btn {
   display: block;
-  font-size: 12px;
-  color: var(--dim);
+  width: 100%;
+  cursor: zoom-in;
+  position: relative;
+}
+
+.hero-stage-btn img {
+  width: 100%;
+  max-height: min(54dvh, 490px);
+  object-fit: contain;
+  margin: 0 auto;
+  border-radius: 12px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, #000 9%, #000 88%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, #000 9%, #000 88%, transparent 100%);
+  mask-composite: intersect;
+  transition: transform 0.45s var(--ease);
+}
+
+.hero-stage-btn:hover img {
+  transform: scale(1.015);
+}
+
+/* Subtle rise without ever hiding content at opacity 0 */
+@keyframes riseIn {
+  from {
+    transform: translateY(8px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.hero-head {
+  animation: riseIn 0.36s var(--ease) both;
+}
+
+.hero-stage {
+  animation: riseIn 0.44s var(--ease) 0.04s both;
 }
 
 /* Sections */
 .section {
-  padding: clamp(36px, 4.5vw, 54px) 0;
+  padding: clamp(52px, 6vw, 76px) 0;
   border-top: 1px solid var(--rule);
+  scroll-margin-top: 64px;
 }
 
-.section-head {
+.section-bar {
   display: flex;
-  align-items: flex-end;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 24px;
-}
-
-.section-index {
-  display: inline-block;
-  font: 500 11.5px/1 var(--mono);
-  color: var(--steel);
-  letter-spacing: 0.1em;
-  margin-bottom: 10px;
+  gap: 20px;
+  margin-bottom: 20px;
 }
 
 h2 {
   margin: 0;
   color: var(--frost);
-  font-size: clamp(24px, 2.8vw, 32px);
-  font-weight: 530;
+  font-size: var(--text-heading);
+  font-weight: 540;
   letter-spacing: -0.035em;
   line-height: 1.15;
 }
 
-.section-note {
-  margin: 0;
-  max-width: 40ch;
+.inspect-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-sm);
+  font-weight: 500;
   color: var(--muted);
-  font-size: 14px;
-  text-align: right;
+  transition: color 0.18s var(--ease);
 }
 
-/* Renders Gallery */
-.gallery {
+.inspect-link:hover {
+  color: var(--frost);
+}
+
+.inspect-link svg {
+  transition: transform 0.2s var(--ease);
+}
+
+.inspect-link:hover svg {
+  transform: translate(2px, -2px);
+}
+
+/* Interactive Studio Light-Table: titles only, zero extra copy */
+.render-tabs {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 24px;
 }
 
-.render-card {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  border: 1px solid var(--rule);
-  box-shadow: var(--edge);
+.render-tab {
+  position: relative;
+  padding: 16px 16px 16px 0;
+  text-align: left;
+  font-size: var(--text-body);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--muted);
+  transition: color 0.18s var(--ease);
+}
+
+.render-tab:not(:first-child) {
+  padding-left: 20px;
+  border-left: 1px solid var(--rule);
+}
+
+.render-tab::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.24s var(--ease);
+}
+
+.render-tab:hover {
+  color: var(--frost);
+}
+
+.render-tab[aria-selected="true"] {
+  color: var(--frost);
+  font-weight: 560;
+}
+
+.render-tab[aria-selected="true"]::after {
+  transform: scaleX(1);
+}
+
+.light-table {
+  position: relative;
+  width: min(960px, 100%);
+  margin: 0 auto;
+  border-radius: 12px;
   overflow: hidden;
-  transition: border-color 0.22s var(--ease), transform 0.22s var(--ease), box-shadow 0.22s var(--ease);
-}
-
-.render-card:hover {
-  border-color: rgba(255, 255, 255, 0.22);
-  transform: translateY(-2px);
-  box-shadow: var(--edge), 0 18px 40px rgba(0, 0, 0, 0.45);
-}
-
-.render-btn {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  height: 100%;
+  background: var(--studio-mid);
+  border: 1px solid var(--rule);
+  cursor: zoom-in;
+  display: block;
   text-align: left;
 }
 
-.render-media {
-  position: relative;
-  overflow: hidden;
-  background: #23262b;
-  border-bottom: 1px solid var(--rule);
-}
-
-.render-media img {
+.light-table img {
   width: 100%;
   aspect-ratio: 1500 / 954;
   object-fit: cover;
-  transition: transform 0.55s var(--ease);
+  transition: transform 0.55s var(--ease), opacity 0.2s var(--ease);
 }
 
-.render-card:hover .render-media img {
-  transform: scale(1.03);
+.light-table:hover img {
+  transform: scale(1.014);
 }
 
-.render-zoom-chip {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
+.light-table img.switching {
+  opacity: 0.45;
+}
+
+/* Engineering Files: hairline-ruled architectural ledger */
+.ledger {
+  border-top: 1px solid var(--rule);
+}
+
+.ledger-row {
   display: grid;
-  place-items: center;
-  background: rgba(10, 11, 13, 0.7);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: var(--frost);
-  opacity: 0;
-  transform: scale(0.92);
-  transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
-}
-
-.render-card:hover .render-zoom-chip,
-.render-btn:focus-visible .render-zoom-chip {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.render-body {
-  padding: 16px 18px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  flex: 1;
-}
-
-.render-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font: 500 11px/1 var(--mono);
-  letter-spacing: 0.06em;
-  color: var(--dim);
-}
-
-.render-title {
-  color: var(--frost);
-  font-size: 15.5px;
-  font-weight: 530;
-  letter-spacing: -0.02em;
-  margin-top: 2px;
-}
-
-.render-desc {
-  color: var(--muted);
-  font-size: 13.5px;
-  line-height: 1.5;
-}
-
-/* Engineering Documents */
-.doc-list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.doc-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 20px 22px;
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  border: 1px solid var(--rule);
-  box-shadow: var(--edge);
-  transition: background 0.18s var(--ease), border-color 0.18s var(--ease), transform 0.18s var(--ease);
-}
-
-.doc-row:hover {
-  background: var(--surface-2);
-  border-color: rgba(255, 255, 255, 0.2);
-  transform: translateY(-1px);
-}
-
-.doc-main {
-  display: flex;
-  gap: 14px;
-  min-width: 0;
-}
-
-.doc-ico {
-  width: 38px;
-  height: 38px;
-  border-radius: 9px;
-  background: var(--surface-2);
-  border: 1px solid var(--rule);
-  display: grid;
-  place-items: center;
-  color: var(--steel);
-  flex: none;
-  margin-top: 1px;
-}
-
-.doc-row:hover .doc-ico {
-  border-color: var(--rule-strong);
-  color: var(--frost);
-}
-
-.doc-title {
-  display: block;
-  color: var(--frost);
-  font-size: 15px;
-  font-weight: 530;
-  letter-spacing: -0.015em;
-  margin-bottom: 4px;
-}
-
-.doc-desc {
-  display: block;
-  color: var(--muted);
-  font-size: 13.5px;
-  line-height: 1.5;
-}
-
-.doc-side {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 10px;
-  flex: none;
-}
-
-.doc-tag {
-  font: 500 10.5px/1 var(--mono);
-  letter-spacing: 0.06em;
-  color: var(--muted);
-  padding: 5px 8px;
+  grid-template-columns: minmax(210px, 1.05fr) minmax(0, 1.6fr) auto;
+  align-items: baseline;
+  gap: 16px 28px;
+  padding: 20px 10px;
+  margin: 0 -10px;
+  border-bottom: 1px solid var(--rule);
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--rule);
-  white-space: nowrap;
+  transition: background-color 0.18s var(--ease);
 }
 
-.doc-arrow {
-  color: var(--dim);
-  transition: color 0.18s var(--ease), transform 0.18s var(--ease);
+.ledger-row:hover {
+  background: rgba(255, 255, 255, 0.035);
 }
 
-.doc-row:hover .doc-arrow {
+.ledger-title {
   color: var(--frost);
+  font-size: var(--text-body);
+  font-weight: 540;
+  letter-spacing: -0.015em;
+}
+
+.ledger-desc {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.ledger-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: end;
+  font-size: var(--text-sm);
+  color: var(--muted);
+  white-space: nowrap;
+  transition: color 0.18s var(--ease);
+}
+
+.ledger-row:hover .ledger-meta {
+  color: var(--frost);
+}
+
+.ledger-meta svg {
+  transition: transform 0.2s var(--ease);
+}
+
+.ledger-row:hover .ledger-meta svg.out {
   transform: translate(2px, -2px);
+}
+
+.ledger-row:hover .ledger-meta svg.down {
+  transform: translateY(2px);
 }
 
 /* Footer */
@@ -615,20 +514,20 @@ h2 {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 16px 28px;
   flex-wrap: wrap;
-  font-size: 13px;
-  color: var(--dim);
+  font-size: var(--text-sm);
+  color: var(--muted);
 }
 
 .footer-links {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 24px;
 }
 
 .footer-links a {
-  color: var(--muted);
+  color: var(--text);
   transition: color 0.16s var(--ease);
 }
 
@@ -636,20 +535,20 @@ h2 {
   color: var(--frost);
 }
 
-/* Photo Viewer / Lightbox */
+/* Full-Resolution Photo Viewer (Lightbox) */
 .lightbox {
   position: fixed;
   inset: 0;
   z-index: 100;
   display: grid;
   grid-template-rows: auto 1fr auto;
-  background: rgba(7, 8, 10, 0.94);
+  background: rgba(10, 11, 14, 0.95);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.24s var(--ease), visibility 0.24s;
+  transition: opacity 0.22s var(--ease), visibility 0.22s;
 }
 
 .lightbox.open {
@@ -663,46 +562,32 @@ h2 {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 14px 20px;
+  padding: 14px 24px;
   border-bottom: 1px solid var(--rule);
-  background: rgba(12, 13, 16, 0.85);
+  background: rgba(15, 17, 20, 0.88);
 }
 
 .lb-title-group {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  align-items: baseline;
+  gap: 14px;
   min-width: 0;
 }
 
 .lb-counter {
-  font: 500 12px/1 var(--mono);
-  color: var(--frost);
-  padding: 6px 9px;
-  border-radius: 6px;
-  background: var(--surface-2);
-  border: 1px solid var(--rule);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--muted);
   flex: none;
 }
 
-.lb-heading {
-  min-width: 0;
-}
-
 .lb-name {
-  display: block;
   color: var(--frost);
-  font-size: 14px;
+  font-size: var(--text-body);
   font-weight: 540;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.lb-dims {
-  display: block;
-  font: 400 11px/1.3 var(--mono);
-  color: var(--dim);
 }
 
 .lb-tools {
@@ -715,7 +600,7 @@ h2 {
 .lb-zoom-group {
   display: inline-flex;
   align-items: center;
-  background: var(--surface-2);
+  background: var(--surface);
   border: 1px solid var(--rule);
   border-radius: 8px;
   overflow: hidden;
@@ -729,8 +614,8 @@ h2 {
   min-width: 34px;
   padding: 0 10px;
   color: var(--text);
-  font-size: 12.5px;
-  transition: background 0.16s var(--ease), color 0.16s var(--ease);
+  font-size: var(--text-sm);
+  transition: background-color 0.16s var(--ease), color 0.16s var(--ease);
 }
 
 .lb-tool:hover:not(:disabled) {
@@ -739,13 +624,12 @@ h2 {
 }
 
 .lb-tool:disabled {
-  opacity: 0.32;
+  opacity: 0.34;
   cursor: default;
 }
 
 .lb-zoom-readout {
-  min-width: 54px;
-  font: 500 11.5px/1 var(--mono);
+  min-width: 56px;
   border-left: 1px solid var(--rule);
   border-right: 1px solid var(--rule);
 }
@@ -757,10 +641,10 @@ h2 {
   width: 34px;
   height: 34px;
   border-radius: 8px;
-  background: var(--surface-2);
+  background: var(--surface);
   border: 1px solid var(--rule);
   color: var(--text);
-  transition: background 0.16s var(--ease), color 0.16s var(--ease), border-color 0.16s var(--ease);
+  transition: background-color 0.16s var(--ease), color 0.16s var(--ease), border-color 0.16s var(--ease);
 }
 
 .lb-icon-btn:hover {
@@ -776,7 +660,7 @@ h2 {
   place-items: center;
   user-select: none;
   touch-action: none;
-  padding: 20px 68px;
+  padding: 20px 72px;
 }
 
 .lb-canvas {
@@ -788,7 +672,7 @@ h2 {
 
 .lb-img {
   max-width: 100%;
-  max-height: calc(100vh - 230px);
+  max-height: calc(100vh - 220px);
   width: auto;
   height: auto;
   border-radius: 10px;
@@ -796,7 +680,7 @@ h2 {
   transform-origin: center center;
   will-change: transform;
   cursor: zoom-in;
-  transition: transform 0.22s var(--ease), opacity 0.2s var(--ease);
+  transition: transform 0.2s var(--ease), opacity 0.2s var(--ease);
 }
 
 .lb-img.zoomed {
@@ -817,26 +701,26 @@ h2 {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: rgba(18, 20, 24, 0.78);
+  background: rgba(22, 25, 30, 0.8);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border: 1px solid var(--rule-strong);
   color: var(--frost);
   z-index: 3;
-  transition: background 0.18s var(--ease), border-color 0.18s var(--ease), opacity 0.2s var(--ease), transform 0.18s var(--ease);
+  transition: background-color 0.18s var(--ease), border-color 0.18s var(--ease), opacity 0.2s var(--ease);
 }
 
 .lb-nav:hover {
   background: var(--surface-hover);
-  border-color: rgba(255, 255, 255, 0.34);
+  border-color: rgba(255, 255, 255, 0.36);
 }
 
 .lb-prev {
-  left: 18px;
+  left: 20px;
 }
 
 .lb-next {
-  right: 18px;
+  right: 20px;
 }
 
 .lightbox.is-zoomed .lb-nav {
@@ -852,16 +736,16 @@ h2 {
   flex-direction: column;
   align-items: center;
   gap: 14px;
-  padding: 14px 20px 18px;
+  padding: 14px 24px 18px;
   border-top: 1px solid var(--rule);
-  background: rgba(12, 13, 16, 0.88);
+  background: rgba(15, 17, 20, 0.9);
 }
 
 .lb-caption {
   margin: 0;
-  max-width: 72ch;
+  max-width: 65ch;
   text-align: center;
-  font-size: 13.5px;
+  font-size: var(--text-sm);
   color: var(--muted);
   line-height: 1.5;
 }
@@ -873,13 +757,12 @@ h2 {
 }
 
 .lb-thumb {
-  position: relative;
-  width: 82px;
+  width: 84px;
   aspect-ratio: 1500 / 954;
   border-radius: 7px;
   overflow: hidden;
   border: 1.5px solid transparent;
-  opacity: 0.5;
+  opacity: 0.48;
   transition: opacity 0.18s var(--ease), border-color 0.18s var(--ease), transform 0.18s var(--ease);
 }
 
@@ -895,11 +778,11 @@ h2 {
 
 .lb-thumb[aria-current="true"] {
   opacity: 1;
-  border-color: var(--frost);
+  border-color: var(--accent);
   transform: translateY(-1px);
 }
 
-/* Markdown Reader Modal */
+/* Markdown Document Reader Modal */
 .reader-backdrop {
   position: fixed;
   inset: 0;
@@ -907,7 +790,7 @@ h2 {
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgba(7, 8, 10, 0.84);
+  background: rgba(10, 11, 14, 0.86);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   opacity: 0;
@@ -927,13 +810,13 @@ h2 {
   max-height: min(86vh, 880px);
   display: grid;
   grid-template-rows: auto 1fr;
-  border-radius: var(--radius-lg);
+  border-radius: 14px;
   background: var(--surface);
   border: 1px solid var(--rule-strong);
-  box-shadow: var(--edge), 0 32px 80px rgba(0, 0, 0, 0.72);
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.72);
   overflow: hidden;
   transform: translateY(8px) scale(0.985);
-  transition: transform 0.24s var(--ease);
+  transition: transform 0.22s var(--ease);
 }
 
 .reader-backdrop.open .reader-panel {
@@ -947,19 +830,20 @@ h2 {
   gap: 16px;
   padding: 14px 20px;
   border-bottom: 1px solid var(--rule);
-  background: var(--surface-2);
+  background: #1c2026;
 }
 
 .reader-meta {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  align-items: baseline;
+  gap: 12px;
   min-width: 0;
 }
 
 .reader-file {
-  font: 500 12px/1 var(--mono);
-  color: var(--steel);
+  font-size: var(--text-sm);
+  color: var(--accent);
+  white-space: nowrap;
 }
 
 .reader-actions {
@@ -971,14 +855,13 @@ h2 {
 .reader-raw {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 11px;
-  border-radius: 7px;
-  font-size: 12.5px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: var(--text-sm);
   color: var(--muted);
   border: 1px solid var(--rule);
-  transition: color 0.16s, border-color 0.16s, background 0.16s;
+  transition: color 0.16s var(--ease), border-color 0.16s var(--ease), background-color 0.16s var(--ease);
 }
 
 .reader-raw:hover {
@@ -991,36 +874,40 @@ h2 {
   padding: 28px clamp(20px, 4vw, 38px) 36px;
   overflow-y: auto;
   color: var(--text);
-  font-size: 14.5px;
-  line-height: 1.68;
+  font-size: var(--text-body);
+  line-height: 1.65;
 }
 
 .reader-body h1 {
-  font-size: 24px;
+  font-size: var(--text-heading);
   letter-spacing: -0.03em;
   margin: 0 0 16px;
+  line-height: 1.2;
 }
 
 .reader-body h2 {
-  font-size: 17px;
+  font-size: 1.15rem;
   margin: 28px 0 10px;
   padding-top: 18px;
   border-top: 1px solid var(--rule);
 }
 
 .reader-body h3 {
-  font-size: 15px;
+  font-size: var(--text-body);
   color: var(--frost);
+  font-weight: 600;
   margin: 20px 0 8px;
 }
 
 .reader-body p {
   margin: 0 0 14px;
+  max-width: 65ch;
 }
 
 .reader-body ul, .reader-body ol {
   margin: 0 0 16px;
   padding-left: 22px;
+  max-width: 65ch;
 }
 
 .reader-body li {
@@ -1033,7 +920,8 @@ h2 {
 }
 
 .reader-body code {
-  font: 12.5px/1.4 var(--mono);
+  font-family: var(--mono);
+  font-size: 0.875rem;
   background: rgba(255, 255, 255, 0.06);
   padding: 2px 6px;
   border-radius: 5px;
@@ -1044,7 +932,7 @@ h2 {
   margin: 0 0 16px;
   padding: 14px 16px;
   border-radius: 9px;
-  background: #0b0c0f;
+  background: var(--bg);
   border: 1px solid var(--rule);
   overflow-x: auto;
 }
@@ -1058,56 +946,36 @@ h2 {
   width: 100%;
   border-collapse: collapse;
   margin: 0 0 18px;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .reader-body th, .reader-body td {
   text-align: left;
-  padding: 9px 11px;
+  padding: 10px 12px;
   border-bottom: 1px solid var(--rule);
   vertical-align: top;
 }
 
 .reader-body th {
   color: var(--frost);
-  font-weight: 540;
-  background: rgba(255, 255, 255, 0.03);
+  font-weight: 560;
 }
 
 .reader-body a {
-  color: var(--steel);
+  color: var(--frost);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 /* Responsive */
-@media (max-width: 900px) {
-  .hero-grid {
+@media (max-width: 860px) {
+  .ledger-row {
     grid-template-columns: 1fr;
-    gap: 24px;
+    gap: 6px;
   }
-  .specs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .spec:nth-child(2) {
-    border-right: 0;
-  }
-  .spec:nth-child(1), .spec:nth-child(2) {
-    border-bottom: 1px solid var(--rule);
-  }
-  .gallery {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .doc-list {
-    grid-template-columns: 1fr;
-  }
-  .section-head {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-  }
-  .section-note {
-    text-align: left;
+  .ledger-meta {
+    justify-self: start;
+    margin-top: 4px;
   }
 }
 
@@ -1115,20 +983,39 @@ h2 {
   .wrap {
     width: calc(100% - 32px);
   }
-  .brand-code {
-    display: none;
-  }
   .topnav {
     gap: 16px;
   }
-  .gallery {
+  .topnav-extra {
+    display: none;
+  }
+  .hero {
+    min-height: auto;
+    padding: 88px 0 36px;
+  }
+  .hero-stage-btn img {
+    max-height: none;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 7%, #000 90%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 7%, #000 90%, transparent 100%);
+  }
+  .section-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .render-tabs {
     grid-template-columns: 1fr;
   }
-  .plate-badge {
-    right: 12px;
-    bottom: 12px;
-    padding: 7px 11px;
-    font-size: 11.5px;
+  .render-tab {
+    padding: 14px 0;
+  }
+  .render-tab:not(:first-child) {
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .lb-bar {
+    padding: 12px 16px;
   }
   .lb-stage {
     padding: 12px 14px;
@@ -1143,22 +1030,11 @@ h2 {
   .lb-next {
     right: 10px;
   }
-  .lb-dims, .lb-zoom-group {
+  .lb-zoom-group {
     display: none;
   }
   .lb-img {
     max-height: calc(100vh - 210px);
-  }
-  .doc-row {
-    flex-direction: column;
-    gap: 14px;
-  }
-  .doc-side {
-    width: 100%;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    padding-left: 52px;
   }
   .reader-backdrop {
     padding: 12px;
@@ -1170,6 +1046,7 @@ h2 {
     scroll-behavior: auto;
   }
   *, *::before, *::after {
+    animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
 }
@@ -1177,214 +1054,116 @@ h2 {
 </head>
 <body>
 
-<header class="topbar">
+<header class="topbar" id="topbar">
   <div class="wrap topbar-inner">
     <a class="brand" href="#top">
-      <span class="brand-mark" aria-hidden="true">
-        <svg width="16" height="16" viewBox="-24 -24 48 48" fill="currentColor">
-          <path id="blade" d="M-5-6Q-6-18 11-21Q4-15 6-6Z"/>
-          <use href="#blade" transform="rotate(90)"/>
-          <use href="#blade" transform="rotate(180)"/>
-          <use href="#blade" transform="rotate(270)"/>
-          <circle r="4"/>
-        </svg>
-      </span>
+      <svg width="22" height="22" viewBox="-24 -24 48 48" fill="currentColor" aria-hidden="true">
+        <path id="blade" d="M-5-6Q-6-18 11-21Q4-15 6-6Z"/>
+        <use href="#blade" transform="rotate(90)"/>
+        <use href="#blade" transform="rotate(180)"/>
+        <use href="#blade" transform="rotate(270)"/>
+        <circle r="4"/>
+      </svg>
       <span>Silver Crest</span>
-      <span class="brand-code">8 L · SC8</span>
     </a>
     <nav class="topnav" aria-label="Primary">
       <a class="topnav-link" href="#renders">Renders</a>
       <a class="topnav-link" href="#engineering">Engineering</a>
+      <a class="topnav-link topnav-extra" href="silver-crest.html#3d">3D studio</a>
     </nav>
   </div>
 </header>
 
 <main id="top">
   <section class="hero">
-    <div class="wrap">
-      <div class="hero-grid">
-        <div class="hero-copy">
-          <p class="kicker">Existing and proposed drives</p>
-          <h1>Processor simulator</h1>
-          <p>Explore the circuits, run a shared load test, trace all four electrical sheets, or inspect both drive assemblies in 3D. Everything runs locally in your browser.</p>
-          <div class="actions">
-            <a class="btn btn-primary" id="heroOpenSim" href="silver-crest.html">
-              <span>Open simulator</span>
-              <svg class="arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>
-            </a>
-            <a class="btn btn-secondary" id="heroOpen3d" href="silver-crest.html#3d">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M12 12 20 7.5M12 12v9M12 12 4 7.5"/></svg>
-              <span>3D studio</span>
-            </a>
-          </div>
-        </div>
-
-        <figure class="hero-plate">
-          <button class="plate-trigger" id="heroInspect" type="button" data-open-viewer="0" aria-label="Open full-resolution photo viewer for Exterior and proposed cutaway render">
-            <img src="renders/hero.webp" width="2048" height="1300" alt="Existing brushed steel Silver Crest 8 L food processor beside the cutaway of the proposed brushless replacement head.">
-            <span class="plate-badge">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
-              <span>Inspect render</span>
-            </span>
-          </button>
-        </figure>
-      </div>
-
-      <div class="specs" aria-label="Modeled system summary">
-        <div class="spec">
-          <span class="spec-val mono">220 V · 50 Hz</span>
-          <span class="spec-label">Modeled AC supply</span>
-        </div>
-        <div class="spec">
-          <span class="spec-val mono">400 – 1,000 W</span>
-          <span class="spec-label">Selectable drive budgets</span>
-        </div>
-        <div class="spec">
-          <span class="spec-val mono">4 : 1 Planetary</span>
-          <span class="spec-label">Proposed reduction stage</span>
-        </div>
-        <div class="spec">
-          <span class="spec-val mono">4 Sheets · 204 Nets</span>
-          <span class="spec-label">SC8 Rev A electrical review</span>
+    <div class="wrap hero-inner">
+      <div class="hero-head">
+        <h1>Processor simulator</h1>
+        <p class="hero-lead">Compare the brushed universal motor against a proposed 4:1 brushless head under live load and 3D inspection.</p>
+        <div class="hero-actions">
+          <a class="btn-primary" id="heroOpenSim" href="silver-crest.html">
+            <span>Open simulator</span>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>
+          </a>
+          <a class="hero-link" id="heroOpen3d" href="silver-crest.html#3d">
+            <span>Open 3D studio</span>
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>
+          </a>
         </div>
       </div>
+
+      <figure class="hero-stage">
+        <button class="hero-stage-btn" id="heroInspect" type="button" data-open-viewer="0" aria-label="Inspect full-resolution studio render of the exterior and proposed cutaway">
+          <img src="renders/hero.webp" width="2048" height="1300" alt="Existing brushed steel Silver Crest 8 L food processor beside the proposed brushless cutaway.">
+        </button>
+      </figure>
     </div>
   </section>
 
   <section class="section" id="renders">
     <div class="wrap">
-      <div class="section-head">
-        <div>
-          <span class="section-index">01 / STUDIO STUDIES</span>
-          <h2>Finished renders</h2>
-        </div>
-        <p class="section-note">Select any study to open the full-resolution viewer with zoom, pan, and keyboard stepping.</p>
+      <div class="section-bar">
+        <h2>Finished renders</h2>
+        <button class="inspect-link" id="inspectActiveRender" type="button">
+          <span>Inspect full resolution</span>
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>
+        </button>
       </div>
 
-      <div class="gallery">
-        <figure class="render-card">
-          <button class="render-btn" id="renderCard0" type="button" data-open-viewer="0" aria-label="Inspect Exterior and proposed head render">
-            <div class="render-media">
-              <img src="renders/hero.webp" width="2048" height="1300" loading="lazy" alt="Existing exterior processor on left beside proposed brushless cutaway on right.">
-              <span class="render-zoom-chip" aria-hidden="true">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg>
-              </span>
-            </div>
-            <figcaption class="render-body">
-              <div class="render-meta"><span>FIG 01</span><span>2048 × 1300</span></div>
-              <span class="render-title">Exterior and proposed head</span>
-              <span class="render-desc">Brushed steel production silhouette paired with the proposed detachable brushless drive cutaway.</span>
-            </figcaption>
-          </button>
-        </figure>
-
-        <figure class="render-card">
-          <button class="render-btn" id="renderCard1" type="button" data-open-viewer="1" aria-label="Inspect Both assemblies in section render">
-            <div class="render-media">
-              <img src="renders/cutaway.webp" width="1500" height="954" loading="lazy" alt="Cross-section cutaway comparing both complete processor assemblies side by side.">
-              <span class="render-zoom-chip" aria-hidden="true">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg>
-              </span>
-            </div>
-            <figcaption class="render-body">
-              <div class="render-meta"><span>FIG 02</span><span>1500 × 954</span></div>
-              <span class="render-title">Both assemblies in section</span>
-              <span class="render-desc">Side-by-side cutaway showing the direct-drive universal armature against the brushless head and 8 L bowl.</span>
-            </figcaption>
-          </button>
-        </figure>
-
-        <figure class="render-card">
-          <button class="render-btn" id="renderCard2" type="button" data-open-viewer="2" aria-label="Inspect Brushed and brushless drives render">
-            <div class="render-media">
-              <img src="renders/motor.webp" width="1500" height="954" loading="lazy" alt="Close-up comparison of exposed brushed universal motor and brushless drive electronics with planetary gear stage.">
-              <span class="render-zoom-chip" aria-hidden="true">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg>
-              </span>
-            </div>
-            <figcaption class="render-body">
-              <div class="render-meta"><span>FIG 03</span><span>1500 × 954</span></div>
-              <span class="render-title">Brushed and brushless drives</span>
-              <span class="render-desc">Exposed universal commutator and series field coils beside the power-limited PCB, stator, and planetary stage.</span>
-            </figcaption>
-          </button>
-        </figure>
+      <div class="render-tabs" role="tablist" aria-label="Finished render studies">
+        <button class="render-tab" id="renderTab0" type="button" role="tab" aria-selected="false" data-select-render="0">Exterior and proposed head</button>
+        <button class="render-tab" id="renderTab1" type="button" role="tab" aria-selected="true" data-select-render="1">Both assemblies in section</button>
+        <button class="render-tab" id="renderTab2" type="button" role="tab" aria-selected="false" data-select-render="2">Brushed and brushless drives</button>
       </div>
+
+      <figure>
+        <button class="light-table" id="activeRenderStage" type="button" aria-label="Open full-resolution photo viewer">
+          <img id="activeRenderImg" src="renders/cutaway.webp" width="1500" height="954" alt="Cross-section cutaway comparing both complete processor assemblies side by side.">
+        </button>
+      </figure>
     </div>
   </section>
 
   <section class="section" id="engineering">
     <div class="wrap">
-      <div class="section-head">
-        <div>
-          <span class="section-index">02 / DOCUMENTATION</span>
-          <h2>Engineering files</h2>
-        </div>
-        <p class="section-note">Preliminary electrical review sheets, netlist export, and physical modeling notes.</p>
+      <div class="section-bar">
+        <h2>Engineering files</h2>
       </div>
 
-      <div class="doc-list">
-        <a class="doc-row" id="docSchematic" href="engineering/SC8-schematic.pdf" target="_blank" rel="noopener">
-          <div class="doc-main">
-            <span class="doc-ico" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
-            </span>
-            <span>
-              <span class="doc-title">Electrical schematic (SC8 Rev A)</span>
-              <span class="doc-desc">AC input, DC link, three-phase MOSFET bridge, and MCU fault-interlock review sheets.</span>
-            </span>
-          </div>
-          <span class="doc-side">
-            <span class="doc-tag">PDF · 4 SHEETS</span>
-            <svg class="doc-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>
+      <div class="ledger">
+        <a class="ledger-row" id="docSchematic" href="engineering/SC8-schematic.pdf" target="_blank" rel="noopener">
+          <span class="ledger-title">Electrical schematic (SC8 Rev A)</span>
+          <span class="ledger-desc">AC input, DC link, three-phase MOSFET bridge, and MCU fault-interlock sheets.</span>
+          <span class="ledger-meta">
+            <span>PDF, 4 sheets</span>
+            <svg class="out" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>
           </span>
         </a>
 
-        <a class="doc-row" id="docTerminals" href="engineering/SC8-terminals.csv" download>
-          <div class="doc-main">
-            <span class="doc-ico" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>
-            </span>
-            <span>
-              <span class="doc-title">Terminal connections</span>
-              <span class="doc-desc">Logical netlist covering 204 terminals across 52 component and module references.</span>
-            </span>
-          </div>
-          <span class="doc-side">
-            <span class="doc-tag">CSV · 204 NETS</span>
-            <svg class="doc-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3.5v7.5M4.8 8.2 8 11.4l3.2-3.2M3.5 13.5h9"/></svg>
+        <a class="ledger-row" id="docTerminals" href="engineering/SC8-terminals.csv" download>
+          <span class="ledger-title">Terminal connections</span>
+          <span class="ledger-desc">Logical netlist covering 204 terminals across 52 component and module references.</span>
+          <span class="ledger-meta">
+            <span>CSV, 204 nets</span>
+            <svg class="down" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3.5v7.5M4.8 8.2 8 11.4l3.2-3.2M3.5 13.5h9"/></svg>
           </span>
         </a>
 
-        <a class="doc-row" id="docEngineering" href="ENGINEERING.md" data-doc-reader data-doc-title="Engineering review &amp; model equations">
-          <div class="doc-main">
-            <span class="doc-ico" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-            </span>
-            <span>
-              <span class="doc-title">Engineering assumptions</span>
-              <span class="doc-desc">Provisional sizing calculations, safety boundaries, torque equations, and model limits.</span>
-            </span>
-          </div>
-          <span class="doc-side">
-            <span class="doc-tag">DOC · MD</span>
-            <svg class="doc-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>
+        <a class="ledger-row" id="docEngineering" href="ENGINEERING.md" data-doc-reader data-doc-title="Engineering assumptions">
+          <span class="ledger-title">Engineering assumptions</span>
+          <span class="ledger-desc">Provisional sizing calculations, safety boundaries, torque equations, and model limits.</span>
+          <span class="ledger-meta">
+            <span>Review notes</span>
+            <svg class="out" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>
           </span>
         </a>
 
-        <a class="doc-row" id="docStudio" href="STUDIO.md" data-doc-reader data-doc-title="3D studio &amp; assembly guide">
-          <div class="doc-main">
-            <span class="doc-ico" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M12 12 20 7.5M12 12v9M12 12 4 7.5"/></svg>
-            </span>
-            <span>
-              <span class="doc-title">3D model guide</span>
-              <span class="doc-desc">Interactive studio controls, mechanical assumptions, and on-demand GLB / Blender export steps.</span>
-            </span>
-          </div>
-          <span class="doc-side">
-            <span class="doc-tag">DOC · MD</span>
-            <svg class="doc-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>
+        <a class="ledger-row" id="docStudio" href="STUDIO.md" data-doc-reader data-doc-title="3D model guide">
+          <span class="ledger-title">3D model guide</span>
+          <span class="ledger-desc">Interactive studio controls, mechanical assumptions, and on-demand GLB and Blender exports.</span>
+          <span class="ledger-meta">
+            <span>Studio guide</span>
+            <svg class="out" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>
           </span>
         </a>
       </div>
@@ -1394,7 +1173,7 @@ h2 {
 
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <span>Concept study · Reconstructed internals and simulated readings · Not a wiring or repair guide</span>
+    <span>Concept study with reconstructed internals and simulated readings. Not a wiring or repair guide.</span>
     <div class="footer-links">
       <a href="README.md" data-doc-reader data-doc-title="Project guide">Project guide</a>
       <a href="silver-crest.html">Simulator</a>
@@ -1407,11 +1186,8 @@ h2 {
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lbName" aria-hidden="true">
   <div class="lb-bar">
     <div class="lb-title-group">
-      <span class="lb-counter" id="lbCounter">01 / 03</span>
-      <div class="lb-heading">
-        <span class="lb-name" id="lbName">Exterior and proposed head</span>
-        <span class="lb-dims" id="lbDims">2048 × 1300 · WEBP</span>
-      </div>
+      <span class="lb-counter" id="lbCounter">1 / 3</span>
+      <span class="lb-name" id="lbName">Exterior and proposed head</span>
     </div>
     <div class="lb-tools">
       <div class="lb-zoom-group" role="group" aria-label="Zoom controls">
@@ -1456,7 +1232,7 @@ h2 {
     <div class="reader-head">
       <div class="reader-meta">
         <span class="reader-file" id="readerFile">ENGINEERING.md</span>
-        <span class="lb-name" id="readerTitle">Engineering review</span>
+        <span class="lb-name" id="readerTitle">Engineering assumptions</span>
       </div>
       <div class="reader-actions">
         <a class="reader-raw" id="readerRaw" href="ENGINEERING.md" target="_blank" rel="noopener">Open raw</a>
@@ -1475,33 +1251,75 @@ h2 {
     {
       src: 'renders/hero.webp',
       title: 'Exterior and proposed head',
-      dims: '2048 × 1300 · WEBP',
-      caption: 'Existing brushed stainless Silver Crest 8 L processor (left) paired with the proposed detachable brushless head cutaway (right).',
+      caption: 'Existing brushed steel Silver Crest 8 L processor on the left beside the proposed detachable brushless head cutaway on the right.',
       alt: 'Existing brushed steel Silver Crest 8 L processor beside the proposed brushless replacement head cutaway.'
     },
     {
       src: 'renders/cutaway.webp',
       title: 'Both assemblies in section',
-      dims: '1500 × 954 · WEBP',
-      caption: 'Cross-section comparison of the direct-drive universal armature (left) against the proposed brushless motor, electronics board, and 4:1 planetary reducer (right).',
-      alt: 'Cross-section cutaway comparing the existing universal motor assembly and the proposed brushless assembly.'
+      caption: 'Cross-section view comparing the direct-drive universal armature on the left against the brushless motor, drive board, and 4:1 planetary reducer on the right.',
+      alt: 'Cross-section cutaway comparing both complete processor assemblies side by side.'
     },
     {
       src: 'renders/motor.webp',
       title: 'Brushed and brushless drives',
-      dims: '1500 × 954 · WEBP',
-      caption: 'Exposed drive units: laminated universal armature, commutator, and series field windings (left) beside the three-phase BLDC stator, DC-link capacitors, and planetary carrier (right).',
-      alt: 'Close-up studio render of the exposed brushed universal motor next to the proposed brushless drive electronics and gear stage.'
+      caption: 'Exposed drive units: universal commutator and series field windings on the left next to the three-phase stator, DC-link capacitors, and planetary carrier on the right.',
+      alt: 'Close-up render of the exposed brushed universal motor beside the proposed brushless drive electronics and gear stage.'
     }
   ];
 
-  // Photo Viewer state
+  // Header surface separation on scroll
+  const topbar = document.getElementById('topbar');
+  const syncScroll = () => topbar.classList.toggle('scrolled', window.scrollY > 24);
+  syncScroll();
+  window.addEventListener('scroll', syncScroll, { passive: true });
+
+  // Interactive Light-Table switcher
+  let activeStudy = 1;
+  const tabEls = Array.from(document.querySelectorAll('[data-select-render]'));
+  const activeImg = document.getElementById('activeRenderImg');
+  const activeStage = document.getElementById('activeRenderStage');
+  const inspectActiveBtn = document.getElementById('inspectActiveRender');
+
+  function selectStudy(i) {
+    const next = (i + RENDERS.length) % RENDERS.length;
+    if (next === activeStudy) return;
+    activeStudy = next;
+    const item = RENDERS[activeStudy];
+    tabEls.forEach((t, idx) => t.setAttribute('aria-selected', idx === activeStudy ? 'true' : 'false'));
+    activeImg.classList.add('switching');
+    const loader = new Image();
+    loader.onload = () => {
+      activeImg.src = item.src;
+      activeImg.alt = item.alt;
+      activeImg.classList.remove('switching');
+    };
+    loader.src = item.src;
+  }
+
+  tabEls.forEach((tab) => {
+    tab.addEventListener('click', () => selectStudy(Number(tab.getAttribute('data-select-render'))));
+    tab.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        const next = (activeStudy + 1) % RENDERS.length;
+        selectStudy(next);
+        tabEls[next].focus();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const prev = (activeStudy - 1 + RENDERS.length) % RENDERS.length;
+        selectStudy(prev);
+        tabEls[prev].focus();
+      }
+    });
+  });
+
+  // Photo Viewer (Lightbox)
   const lb = document.getElementById('lightbox');
   const lbStage = document.getElementById('lbStage');
   const lbImg = document.getElementById('lbImg');
   const lbCounter = document.getElementById('lbCounter');
   const lbName = document.getElementById('lbName');
-  const lbDims = document.getElementById('lbDims');
   const lbCaption = document.getElementById('lbCaption');
   const lbStrip = document.getElementById('lbStrip');
   const lbDownload = document.getElementById('lbDownload');
@@ -1526,7 +1344,6 @@ h2 {
   let lastTrigger = null;
   let preloaded = false;
 
-  // Build filmstrip thumbnails once
   RENDERS.forEach((item, i) => {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -1594,9 +1411,8 @@ h2 {
     resetZoom();
     lbImg.src = item.src;
     lbImg.alt = item.alt;
-    lbCounter.textContent = String(index + 1).padStart(2, '0') + ' / ' + String(RENDERS.length).padStart(2, '0');
+    lbCounter.textContent = (index + 1) + ' / ' + RENDERS.length;
     lbName.textContent = item.title;
-    lbDims.textContent = item.dims;
     lbCaption.textContent = item.caption;
     lbDownload.href = item.src;
     Array.from(lbStrip.children).forEach((el, idx) => {
@@ -1627,10 +1443,10 @@ h2 {
   }
 
   document.querySelectorAll('[data-open-viewer]').forEach((el) => {
-    el.addEventListener('click', () => {
-      openLightbox(Number(el.getAttribute('data-open-viewer')) || 0, el);
-    });
+    el.addEventListener('click', () => openLightbox(Number(el.getAttribute('data-open-viewer')) || 0, el));
   });
+  activeStage.addEventListener('click', () => openLightbox(activeStudy, activeStage));
+  inspectActiveBtn.addEventListener('click', () => openLightbox(activeStudy, inspectActiveBtn));
 
   lbPrev.addEventListener('click', () => showSlide(index - 1));
   lbNext.addEventListener('click', () => showSlide(index + 1));
@@ -1639,27 +1455,22 @@ h2 {
   lbZoomOut.addEventListener('click', () => setZoom(scale - 0.5));
   lbZoomReset.addEventListener('click', resetZoom);
 
-  // Close when clicking backdrop outside image & controls
   lbStage.addEventListener('click', (e) => {
     if (e.target === lbStage || e.target.id === 'lbCanvas') closeLightbox();
   });
 
-  // Double-click image to toggle 1x <-> 2.25x around cursor
   lbImg.addEventListener('dblclick', (e) => {
     e.preventDefault();
     if (scale > 1.05) resetZoom();
     else setZoom(2.25, e.clientX, e.clientY);
   });
 
-  // Wheel zoom on stage
   lbStage.addEventListener('wheel', (e) => {
     if (!lb.classList.contains('open')) return;
     e.preventDefault();
-    const delta = e.deltaY < 0 ? 0.3 : -0.3;
-    setZoom(scale + delta, e.clientX, e.clientY);
+    setZoom(scale + (e.deltaY < 0 ? 0.3 : -0.3), e.clientX, e.clientY);
   }, { passive: false });
 
-  // Pointer drag-to-pan (when zoomed) or swipe-to-navigate (at 1x)
   lbStage.addEventListener('pointerdown', (e) => {
     if (e.target.closest('button, a')) return;
     if (e.button !== 0 && e.pointerType === 'mouse') return;
@@ -1703,7 +1514,7 @@ h2 {
   lbStage.addEventListener('pointerup', endPointer);
   lbStage.addEventListener('pointercancel', endPointer);
 
-  // Markdown Document Reader (enhances .md links over HTTP/HTTPS; falls back cleanly on file://)
+  // Markdown Document Reader Modal
   const reader = document.getElementById('docReader');
   const readerFile = document.getElementById('readerFile');
   const readerTitle = document.getElementById('readerTitle');
@@ -1737,7 +1548,7 @@ h2 {
       if (line.startsWith('```')) {
         const code = [];
         i++;
-        while (i < lines.length && !lines[i].startsWith('```')) { code.push(lines[i++]); }
+        while (i < lines.length && !lines[i].startsWith('```')) code.push(lines[i++]);
         i++;
         out += '<pre><code>' + esc(code.join('\n')) + '</code></pre>';
         continue;
@@ -1796,7 +1607,7 @@ h2 {
     readerFile.textContent = href;
     readerTitle.textContent = title || href;
     readerRaw.href = href;
-    readerBody.innerHTML = '<p style="color:var(--muted)">Loading document…</p>';
+    readerBody.innerHTML = '<p style="color:var(--muted)">Loading document...</p>';
     reader.classList.add('open');
     reader.setAttribute('aria-hidden', 'false');
     document.body.classList.add('modal-open');
@@ -1804,8 +1615,7 @@ h2 {
     try {
       const res = await fetch(href);
       if (!res.ok) throw new Error('HTTP ' + res.status);
-      const text = await res.text();
-      readerBody.innerHTML = renderMarkdown(text);
+      readerBody.innerHTML = renderMarkdown(await res.text());
       readerBody.scrollTop = 0;
     } catch {
       closeReader();
@@ -1836,7 +1646,6 @@ h2 {
     if (e.target === reader) closeReader();
   });
 
-  // Global keyboard shortcuts
   window.addEventListener('keydown', (e) => {
     if (lb.classList.contains('open')) {
       if (e.key === 'Escape') closeLightbox();
