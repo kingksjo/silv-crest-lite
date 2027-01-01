@@ -4,7 +4,69 @@ export const groups = [
   ['Speed control', ['S1', 'D1', 'S2']],
   ['Motor & drive', ['L1', 'M1', 'BR1', 'K1', 'MB1', 'CPL1', 'B1']],
 ] as const
+export const upgradedGroups = [
+  ['Input', ['V1', 'F1', 'RV1', 'FL1', 'R1']],
+  ['Power conversion', ['U1', 'C2', 'Q1']],
+  ['Control', ['U2', 'CS1', 'H1', 'TH1', 'S0']],
+  ['Motor & drive', ['M2', 'G1', 'CPL1', 'B1']],
+] as const
 export const parts = {
+  RV1: [
+    'Surge suppressor',
+    'Proposed',
+    'A varistor across the fused input diverts short voltage surges. It cannot prevent supply sag or sustained overload.',
+  ],
+  FL1: [
+    'EMI filter',
+    'Proposed',
+    'A two-line filter reduces switching noise conducted back to the supply. It passes AC to the precharge stage.',
+  ],
+  R1: [
+    'Inrush limiter',
+    'Proposed',
+    'The limiter controls charging of the DC bus when AC is connected. Motor soft start is a separate step after the bus is ready.',
+  ],
+  U1: [
+    'Active PFC',
+    'Proposed',
+    'A rectifier and active power factor correction stage shape input current as they feed the DC bus. Higher power factor reduces VA at the same input watts.',
+  ],
+  C2: [
+    'DC bus',
+    'Proposed',
+    'The link capacitor smooths the rectified supply for the three-phase bridge. Its stored energy can remain dangerous after disconnection.',
+  ],
+  Q1: [
+    'Three-phase bridge',
+    'Proposed',
+    'Three pairs of switching devices drive the U, V and W windings. The controller adjusts the phase currents to regulate torque.',
+  ],
+  U2: [
+    'Motor controller',
+    'Proposed',
+    'The controller ramps the input limit over two seconds. When cutting resistance rises it reduces speed to stay within the selected budget.',
+  ],
+  CS1: [
+    'Current sensor',
+    'Proposed',
+    'Current feedback helps the controller limit torque and detect a blocked blade. The displayed AC current is calculated from input watts, voltage and power factor.',
+  ],
+  H1: [
+    'Rotor sensor',
+    'Proposed',
+    'Rotor angle and speed feedback allow field-oriented control to steer the stator field. A stalled shaft under load triggers a shutdown.',
+  ],
+  M2: [
+    'Brushless motor',
+    'Proposed',
+    'A permanent-magnet rotor follows the rotating field of three stator windings. Electronic switching replaces the brushes and commutator.',
+  ],
+  G1: [
+    'Reduction drive',
+    'Proposed',
+    'The example 4∶1 reduction turns four motor revolutions into one blade revolution. With 90% transmission efficiency, blade torque is about 3.6 times motor torque.',
+  ],
+
   V1: [
     'AC source',
     'Nameplate',
@@ -87,7 +149,7 @@ export const parts = {
   ],
 } as const
 export type PartId = keyof typeof parts
-export const note: Record<PartId, string> = {
+export const note: Partial<Record<PartId, string>> = {
   V1: 'The upper trace shows the supply voltage.',
   X1: 'Off releases both contacts. It does not unplug the cord.',
   C1: 'The filter is across the input, outside the speed selector.',
@@ -106,6 +168,14 @@ export const note: Record<PartId, string> = {
   B1: 'Choose Off to watch the spindle coast to rest.',
 }
 export const compactNames: Partial<Record<PartId, string>> = {
+  RV1: 'Surge guard',
+  Q1: 'Phase bridge',
+  U2: 'Controller',
+  CS1: 'Current',
+  H1: 'Rotor sensor',
+  M2: 'BLDC motor',
+  G1: 'Gearbox',
+  R1: 'Inrush limiter',
   C1: 'EMI filter',
   TH1: 'Thermal switch',
   D1: 'Speed diode',
@@ -118,6 +188,37 @@ export const compactNames: Partial<Record<PartId, string>> = {
 export const motorIds: readonly PartId[] = ['L1', 'M1', 'BR1', 'K1', 'MB1', 'CPL1', 'B1']
 export const motorOnly: readonly PartId[] = ['BR1', 'K1', 'MB1']
 export type View = 'circuit' | 'motor'
-export function visible(id: PartId, view: View) {
+export function partInfo(id: PartId, optimized: boolean) {
+  if (optimized) {
+    if (id === 'F1')
+      return [
+        'Input fuse',
+        'Proposed',
+        'The series fuse interrupts the input during a fault. Electronic current limiting is a separate control function.',
+      ] as const
+    if (id === 'TH1')
+      return [
+        'Thermal sensor',
+        'Proposed',
+        'An overtemperature signal disables drive. Clear the fault and wait for the simulated cooldown before restarting.',
+      ] as const
+    if (id === 'S0')
+      return [
+        'Lid interlock',
+        'Proposed',
+        'An open lid inhibits gate commands. Reclosing the lid does not automatically restart the machine.',
+      ] as const
+    if (id === 'CPL1')
+      return [
+        'Coupling',
+        'Retained',
+        'The proposed head would engage the original blade spindle. The coupling still needs torque and fit testing.',
+      ] as const
+  }
+  return parts[id]
+}
+export function visible(id: PartId, view: View, optimized = false) {
+  if (optimized) return view === 'circuit' || ['M2', 'G1', 'H1', 'CPL1', 'B1'].includes(id)
+
   return view === 'motor' ? motorIds.includes(id) : !motorOnly.includes(id)
 }

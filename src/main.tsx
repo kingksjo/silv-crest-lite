@@ -1,3 +1,5 @@
+import { Selector, type System } from './Selector'
+import { PowerScope, DriveStatus, DriveNote } from './DrivePanel'
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MotionConfig, motion } from 'motion/react'
@@ -7,20 +9,21 @@ import { Board } from './Board'
 import { Header, Registry, Controls } from './Controls'
 import { Guide, type GuidePage } from './Guide'
 import { Scope } from './Scope'
-import { parts, note, visible, type PartId, type View } from './parts'
+import { partInfo, note, visible, type PartId, type View } from './parts'
 import { Icon } from './Icons'
 
 function PartStatus({ id }: { id: PartId }) {
   const { circuit } = useSimulation()
-  const { conducting, velocity } = useFrame()
-  let text = circuit.states[id]
+  const { conducting, velocity, drive } = useFrame()
+  if (drive) return <DriveStatus id={id} frame={drive} />
+  let text = circuit.states[id as keyof typeof circuit.states]
   if (id === 'D1' && circuit.low && circuit.active) text = conducting ? 'Passing' : 'Blocking'
   if (['CPL1', 'B1', 'K1', 'MB1'].includes(id) && !circuit.active && velocity) text = 'Coasting'
   return <span id="status">{text}</span>
 }
 function Inspector({ id }: { id: PartId }) {
-  const { circuit } = useSimulation()
-  const [name, basis, description] = parts[id]
+  const { circuit, drive } = useSimulation()
+  const [name, basis, description] = partInfo(id, !!drive)
   return (
     <article id="detail">
       <div className="row">
@@ -46,16 +49,22 @@ function Inspector({ id }: { id: PartId }) {
       </motion.p>
       <div className="now" id="now">
         <Icon name="fault" />
-        <span>{!circuit.active || ['S1', 'D1', 'S2'].includes(id) ? circuit.flow : note[id]}</span>
+        {drive ? (
+          <DriveNote />
+        ) : (
+          <span>{!circuit.active || ['S1', 'D1', 'S2'].includes(id) ? circuit.flow : note[id]}</span>
+        )}
       </div>
     </article>
   )
 }
-function Workbench() {
+function Workbench({ back }: { back: () => void }) {
   const sim = useSimulation(),
     { paused } = useSettings()
+  const optimized = !!sim.drive,
+    initialPart = optimized ? 'U2' : 'D1'
   const [view, setView] = useState<View>('circuit')
-  const [selected, setSelected] = useState<PartId>('D1')
+  const [selected, setSelected] = useState<PartId>(initialPart)
   const [hovered, onHover] = useState<PartId | null>(null)
   const [folded, fold] = useState(false)
   const [focus, setFocus] = useState(false)
@@ -69,10 +78,11 @@ function Workbench() {
     setView(next)
     onHover(null)
     setPopup(false)
-    if (!visible(selected, next)) setSelected(next === 'motor' ? 'K1' : 'M1')
+    if (!visible(selected, next, optimized))
+      setSelected(optimized ? 'M2' : next === 'motor' ? 'K1' : 'M1')
   }
   function onSelect(id: PartId) {
-    if (!visible(id, view)) {
+    if (!visible(id, view, optimized)) {
       setView(view === 'circuit' ? 'motor' : 'circuit')
       onHover(null)
     }
@@ -85,7 +95,7 @@ function Workbench() {
     fold(false)
     sim.reset()
     setView('circuit')
-    setSelected('D1')
+    setSelected(initialPart)
     onHover(null)
     bump((n) => n + 1)
   }
@@ -116,19 +126,20 @@ function Workbench() {
     <div
       className={[
         'workbench',
+        optimized ? 'optimized' : 'existing',
         folded ? 'folded' : '',
         paused ? 'paused' : '',
         focus ? 'focus' : '',
       ].join(' ')}
     >
-      <Header {...{ view, onSwitch, guide, reset }} />
+      <Header {...{ view, onSwitch, guide, reset, back }} />
       <main>
         <Registry ui={ui} folded={folded} toggle={() => fold(!folded)} />
         <section id="bench" aria-label="Food processor workbench">
           <Controls
             onFault={(fault) => {
               setPopup(false)
-              setSelected(fault || 'D1')
+              setSelected(fault === 'JAM' ? 'B1' : fault || initialPart)
               setView('circuit')
               sim.fault(fault)
             }}
@@ -141,10 +152,14 @@ function Workbench() {
           />
           <div className="instruments">
             <Inspector id={selected} />
-            <Scope key={revision} />
+            {optimized ? <PowerScope /> : <Scope key={revision} />}
           </div>
           <footer>
-            <span>Illustrative model · Internal wiring unverified</span>
+            <span>
+              {optimized
+                ? 'Concept model · Estimated values'
+                : 'Illustrative model · Internal wiring unverified'}
+            </span>
             <button id="more" onClick={() => guide('guide')}>
               How it works <Icon name="next" />
             </button>
@@ -158,9 +173,9 @@ function Workbench() {
           onClick={() => setPopup(false)}
         >
           <b>
-            {selected} · {parts[selected][0]} · {parts[selected][1]}
+            {selected} · {partInfo(selected, optimized)[0]} · {partInfo(selected, optimized)[1]}
           </b>
-          <span>{parts[selected][2]}</span>
+          <span>{partInfo(selected, optimized)[2]}</span>
           <Icon name="close" />
         </button>
       )}
@@ -168,11 +183,26 @@ function Workbench() {
     </div>
   )
 }
-const simulator = new Simulator(matchMedia('(prefers-reduced-motion: reduce)').matches)
+
+function Application() {
+  const [system, setSystem] = useState<System | null>(null)
+  const [machines] = useState(() => {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+    return { existing: new Simulator(reduced), optimized: new Simulator(reduced, true) }
+  })
+  function choose(next: System | null) {
+    setSystem(next)
+    window.scrollTo(0, 0)
+  }
+  if (!system) return <Selector choose={choose} />
+  return (
+    <SimulationContext.Provider value={machines[system]}>
+      <Workbench key={system} back={() => choose(null)} />
+    </SimulationContext.Provider>
+  )
+}
 createRoot(document.getElementById('root')!).render(
   <MotionConfig reducedMotion="user">
-    <SimulationContext.Provider value={simulator}>
-      <Workbench />
-    </SimulationContext.Provider>
+    <Application />
   </MotionConfig>,
 )

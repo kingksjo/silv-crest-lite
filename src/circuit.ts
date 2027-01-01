@@ -1,4 +1,4 @@
-export type Fault = '' | 'S0' | 'TH1' | 'F1'
+export type Fault = '' | 'S0' | 'TH1' | 'F1' | 'JAM'
 export type Speed = 0 | 1 | 2
 export interface Controls {
   ac: boolean
@@ -13,7 +13,7 @@ export function model(s: Controls) {
   const fused = s.ac && intact('F1'),
     guard = fused && intact('S0')
   const branch = guard && s.speed > 0,
-    active = branch && intact('TH1')
+    active = branch && intact('TH1') && intact('JAM')
   const low = s.speed === 1,
     high = s.speed === 2
   const voltage = (deg: number) => (active ? (low ? Math.max(0, sin(deg)) : sin(deg)) : 0)
@@ -61,7 +61,7 @@ export function model(s: Controls) {
   const summary = !s.ac
     ? 'Supply off'
     : s.fault
-      ? { TH1: 'Thermal trip', F1: 'Fuse open', S0: 'Lid open' }[s.fault]
+      ? { JAM: 'Jam locked', TH1: 'Thermal trip', F1: 'Fuse open', S0: 'Lid open' }[s.fault]
       : !active
         ? 'Motor off'
         : low
@@ -71,6 +71,7 @@ export function model(s: Controls) {
     ? 'Power is disconnected.'
     : s.fault
       ? {
+          JAM: 'Clear the jam and restart manually.',
           F1: 'F1 interrupts the input before the capacitor.',
           S0: 'S0 opens the path to both buttons.',
           TH1: 'TH1 breaks the circuit before the motor.',

@@ -14,7 +14,7 @@ async function bundle() {
     legalComments: 'inline',
   })
   const font = readFileSync('src/fonts/geist.woff2').toString('base64')
-  const stylesheet = read('src/style.css').replace('GEIST_WOFF2', font)
+  const stylesheet = read('src/style.css').replace('GEIST_WOFF2', font) + read('src/systems.css')
   const license = [
     'src/fonts/OFL.txt',
     ...['react', 'react-dom', 'scheduler', 'motion', 'framer-motion', 'motion-dom', 'motion-utils'].map(
@@ -26,6 +26,8 @@ async function bundle() {
   const html = read('src/index.html')
     .replace('/*CSS*/', () => stylesheet)
     .replace('/*JS*/', () => result.outputFiles[0].text.replaceAll('</script', '<\\/script'))
+    .replace('ARMATURE_RENDER', () => readFileSync('art/armature.webp').toString('base64'))
+    .replace('BRUSHLESS_RENDER', () => readFileSync('art/brushless.webp').toString('base64'))
     .replace('/*LICENSE*/', () => license)
   writeFileSync('silver-crest.html', html)
 }

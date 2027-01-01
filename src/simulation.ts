@@ -1,3 +1,4 @@
+import { Controller, reduction, type Load, type Mode } from './controller.ts'
 import { model, sin, type Controls, type Speed, type Fault } from './circuit.ts'
 export type PlaybackRate = 0.5 | 1 | 2
 export interface Settings extends Controls {
@@ -44,7 +45,12 @@ export class Simulator {
   private listeners = new Set<() => void>()
   private reduced: boolean
   private frame: ReturnType<Simulator['snapshot']>
-  constructor(reduced = false) {
+  drive?: Controller
+  constructor(reduced = false, optimized = false) {
+    if (optimized) {
+      this.drive = new Controller()
+      this.velocity = 0
+    }
     this.reduced = reduced
     this.settings = initial(reduced)
     this.circuit = model(this.settings)
@@ -58,6 +64,8 @@ export class Simulator {
       input = this.settings.ac ? sin(phase) : 0
     const conducting = Math.abs(motor) > 0.0001
     return {
+      drive: this.drive?.snapshot(this.settings),
+      bladeAngle: this.drive ? this.angle / reduction : this.angle,
       time,
       clock: this.clock,
       phase,
@@ -112,7 +120,9 @@ export class Simulator {
   }
   private configure(changes: Partial<Settings>) {
     this.finishProbe()
-    this.settings = { ...this.settings, ...changes }
+    const previous = this.settings
+    this.settings = { ...previous, ...changes }
+    this.drive?.apply(previous, this.settings)
     this.circuit = model(this.settings)
     this.record()
     this.publish()
@@ -121,10 +131,23 @@ export class Simulator {
     this.configure({ ac: !this.settings.ac, speed: 0 })
   }
   speed(speed: Speed) {
-    if (this.settings.ac) this.configure({ speed })
+    if (this.settings.ac && !(speed && this.drive && (this.drive.interlocked || this.settings.fault)))
+      this.configure({ speed })
   }
   fault(fault: Fault) {
-    this.configure({ fault, speed: fault ? this.settings.speed : 0 })
+    this.configure({ fault, speed: fault && !this.drive ? this.settings.speed : 0 })
+  }
+  setMode(mode: Mode) {
+    if (this.drive) {
+      this.drive.mode = mode
+      this.configure({})
+    }
+  }
+  setLoad(load: Load) {
+    if (this.drive) {
+      this.drive.load = load
+      this.configure({})
+    }
   }
   rate(rate: PlaybackRate) {
     this.settings = { ...this.settings, rate }
@@ -137,7 +160,11 @@ export class Simulator {
     this.probe = null
     this.clock = 48
     this.angle = this.travel = 0
-    this.velocity = 0.53
+    if (this.drive) {
+      this.drive = new Controller()
+      this.settings = initial(this.reduced)
+    }
+    this.velocity = this.drive ? 0 : 0.53
     this.history = []
     this.configure(initial(this.reduced))
   }
@@ -156,7 +183,7 @@ export class Simulator {
     this.finishProbe()
     this.settings = { ...this.settings, paused: true }
     this.record()
-    this.advance(30)
+    this.advance(this.drive ? 22.5 : 30)
   }
   tick(seconds: number) {
     if (!this.settings.paused && seconds > 0) this.advance(seconds * 225 * this.settings.rate)
@@ -166,6 +193,13 @@ export class Simulator {
       dt = degrees / (n * 225)
     const target = this.circuit.active ? (this.circuit.low ? 0.53 : 1) : 0
     for (let i = 1; i <= n; i++) {
+      if (this.drive) {
+        this.drive.update(this.settings, dt)
+        this.velocity = this.drive.bladeSpeed / 1800
+        this.angle = (this.angle + this.velocity * dt * 320) % (360 * reduction)
+        this.travel = (this.travel + dt * 55) % 28.1
+        continue
+      }
       const value = this.circuit.voltage(this.clock + (degrees * i) / n)
       this.travel = (this.travel + value * dt * 87) % 28.1
       this.velocity += (target - this.velocity) * (1 - Math.exp(-dt * (target ? 3.8 : 2.2)))

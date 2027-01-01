@@ -1,3 +1,5 @@
+import { DriveSummary } from './DrivePanel'
+import { BrushlessCircuit } from './Brushless'
 import { useState, useRef, useLayoutEffect } from 'react'
 import { motion } from 'motion/react'
 import { Icon, type IconName } from './Icons'
@@ -12,6 +14,59 @@ function Torque() {
   return <span id="torque">{conducting ? 'Field energized' : velocity ? 'Coasting' : 'Stationary'}</span>
 }
 function Legend({ view, guide }: { view: View; guide: () => void }) {
+  const { drive } = useSimulation()
+  if (drive)
+    return (
+      <div className="legend" id="wires">
+        {view === 'motor' ? (
+          <>
+            <span>
+              <i className="sample loop" />
+              Positive field
+            </span>
+            <span>
+              <i className="sample feed" />
+              Negative field
+            </span>
+            <span>
+              <i className="sample shaft" />
+              4∶1 reduction
+            </span>
+          </>
+        ) : (
+          <>
+            <span>
+              <i className="sample feed" />
+              Supply
+            </span>
+            <span>
+              <i className="sample loop" />
+              Power path
+            </span>
+            <span>
+              <i className="sample idle" />
+              Inactive
+            </span>
+            <span>
+              <i className="sample control" />
+              Signal
+            </span>
+            <span>
+              <i className="sample shaft" />
+              Shaft
+            </span>
+            <span>
+              <i className="sample flow" />
+              Power flow
+            </span>
+          </>
+        )}
+        <button id="key" onClick={guide}>
+          <Icon name="info" />
+          Legend
+        </button>
+      </div>
+    )
   return view === 'circuit' ? (
     <div className="legend" id="wires">
       <span>
@@ -75,7 +130,7 @@ interface BoardProps {
 }
 export function Board({ ui, view, guide, focus, onFocus }: BoardProps) {
   const { fault, ac } = useSettings(),
-    { circuit } = useSimulation()
+    { circuit, drive } = useSimulation()
   const small = useMedia('(max-width:700px)')
   const container = useRef<HTMLDivElement>(null)
   const [zoom, setZoom] = useState(1)
@@ -125,21 +180,29 @@ export function Board({ ui, view, guide, focus, onFocus }: BoardProps) {
     <section id="board" aria-label="Drawing workspace">
       <div className="boardHead">
         <div className="line">
-          <span
-            id="live"
-            className={'live ' + (!ac ? 'stopped' : fault ? 'failed' : !circuit.active ? 'stopped' : '')}
-          >
-            {circuit.summary}
-          </span>
-          <span id="topology">
-            {view === 'motor'
-              ? 'Motor section'
-              : circuit.active
-                ? circuit.low
-                  ? 'Half-wave drive'
-                  : 'Full-wave drive'
-                : 'Motor disconnected'}
-          </span>
+          {drive ? (
+            <DriveSummary />
+          ) : (
+            <>
+              <span
+                id="live"
+                className={
+                  'live ' + (!ac ? 'stopped' : fault ? 'failed' : !circuit.active ? 'stopped' : '')
+                }
+              >
+                {circuit.summary}
+              </span>
+              <span id="topology">
+                {view === 'motor'
+                  ? 'Motor section'
+                  : circuit.active
+                    ? circuit.low
+                      ? 'Half-wave drive'
+                      : 'Full-wave drive'
+                    : 'Motor disconnected'}
+              </span>
+            </>
+          )}{' '}
         </div>
         <div className="zoom">
           {tool('minus', 'minus', 'Zoom out', () => setZoom(zoom - 0.5), zoom <= 1)}
@@ -191,12 +254,18 @@ export function Board({ ui, view, guide, focus, onFocus }: BoardProps) {
       >
         <svg
           id="diagram"
-          viewBox={small ? '0 0 470 784' : '0 0 1120 431'}
+          viewBox={
+            small ? (drive && view === 'circuit' ? '0 0 470 685' : '0 0 470 784') : '0 0 1120 431'
+          }
           role="group"
           aria-label={
-            view === 'motor'
-              ? 'Commutator and blade drive detail'
-              : 'Illustrative two-speed universal motor circuit'
+            drive
+              ? view === 'motor'
+                ? 'Brushless motor and blade drive'
+                : 'Proposed brushless circuit'
+              : view === 'motor'
+                ? 'Commutator and blade drive detail'
+                : 'Illustrative two-speed universal motor circuit'
           }
           style={{ transform: `translate(${pan.x}px,${pan.y}px) scale(${zoom})` }}
         >
@@ -208,7 +277,11 @@ export function Board({ ui, view, guide, focus, onFocus }: BoardProps) {
             transition={{ duration: 0.18 }}
           >
             {view === 'circuit' ? (
-              <CircuitView ui={ui} small={small} />
+              drive ? (
+                <BrushlessCircuit ui={ui} small={small} />
+              ) : (
+                <CircuitView ui={ui} small={small} />
+              )
             ) : (
               <MotorView ui={ui} small={small} />
             )}

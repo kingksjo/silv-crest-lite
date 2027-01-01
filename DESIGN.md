@@ -11,3 +11,9 @@ Treat the circuit and the two traces as the primary working surfaces. Keep a fix
 - Keep playback, supply and speed separate. The 0.5×, 1× and 2× choices scale presentation time only. Focus mode retains the controls and legend.
 - RMS changes the numerical readouts only. The graph and probe markers always display the instantaneous waveform.
 - Let the schematic change from a horizontal layout to a vertical layout at phone widths. Switch to an icon rail with reference IDs on compact screens.
+
+## System selection
+
+Present the existing and optimized systems at equal visual weight. The two custom component renders are illustrative studies, separate from the schematic and its evidence labels. Keep the comparison accessible before entering either system. Return through the brand arrow and freeze the inactive simulation.
+
+The two drawings use common selection and playback controls. In the optimized drawing, dashed arrows carry sensor and controller signals. Moving dots indicate power transfer. Input power and its limit use one axis. The original scope retains two voltage axes. Use the guide to disclose assumed values and test conditions.

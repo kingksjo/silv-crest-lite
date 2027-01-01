@@ -52,8 +52,8 @@ function Coupling() {
     </>
   )
 }
-function Spindle() {
-  const { angle } = useFrame()
+export function Spindle() {
+  const { bladeAngle: angle } = useFrame()
   return (
     <g id="blades" transform={`rotate(${angle})`}>
       {[0, 90, 180, 270].map((a) => (

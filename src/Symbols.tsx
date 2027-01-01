@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { parts, type PartId } from './parts'
+import { partInfo, type PartId } from './parts'
 import type { Net } from './circuit'
 import { useSimulation, useSettings } from './hooks'
 export interface Selection {
@@ -20,16 +20,18 @@ export function Unit({
   children: ReactNode
 }) {
   const { fault } = useSettings()
-  const { circuit } = useSimulation()
+  const { circuit, drive } = useSimulation()
   return (
     <g
       role="button"
       tabIndex={0}
-      aria-label={id + ' ' + parts[id][0]}
+      aria-label={id + ' ' + partInfo(id, !!drive)[0]}
       aria-pressed={ui.selected === id}
       id={(net ? 'node-' : 'mot-') + id}
       data-ref={id}
-      data-net={fault === id ? 'break' : net ? circuit.nets[net] : undefined}
+      data-net={
+        fault === id || (fault === 'JAM' && id === 'B1') ? 'break' : net ? circuit.nets[net] : undefined
+      }
       className={[
         'unit',
         !net ? 'mechanism' : '',

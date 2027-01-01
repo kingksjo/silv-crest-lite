@@ -1,3 +1,5 @@
+import { Stator } from './Brushless'
+import { useSimulation } from './hooks'
 import { useFrame } from './hooks'
 import { Unit, Zone, HitArea, type Selection } from './Symbols'
 import type { PartId } from './parts'
@@ -69,15 +71,23 @@ function Commutator() {
 }
 
 function Drive() {
-  const radians = (useFrame().angle * Math.PI) / 180
+  const { drive } = useSimulation()
+  const radians = (useFrame().bladeAngle * Math.PI) / 180
   return (
     <g transform="translate(234 0)">
       <path d="M-55 67h110v58H-55Z" fill="#363636" stroke="#868686" strokeWidth="1.7" />
       <rect x="-12" y="51" width="24" height="280" rx="4" fill="url(#hub)" />
       <path d="M-54 77h34v40h-34zM20 77h34v40H20z" fill="#151515" stroke="#bebebe" strokeWidth="4" />
-      {[-37, 37].map((x) => (
-        <circle key={x} cx={x} cy="97" r="12" fill="url(#steel)" />
-      ))}
+      {drive ? (
+        <g>
+          <rect x="-55" y="65" width="110" height="62" rx="6" fill="url(#steel)" />
+          <text className="mark" y="101" style={{ fill: '#111' }}>
+            4∶1
+          </text>
+        </g>
+      ) : (
+        [-37, 37].map((x) => <circle key={x} cx={x} cy="97" r="12" fill="url(#steel)" />)
+      )}
       <rect
         x="-41"
         y="148"
@@ -130,6 +140,7 @@ function Drive() {
 }
 
 export function MotorView({ ui, small }: { ui: Selection; small: boolean }) {
+  const { drive } = useSimulation()
   function label(id: PartId, x: number, y: number, title: string, d: string) {
     return (
       <Unit ui={ui} id={id}>
@@ -156,46 +167,64 @@ export function MotorView({ ui, small }: { ui: Selection; small: boolean }) {
         </linearGradient>
       </defs>
       <g transform={small ? '' : 'translate(41 19)'}>
-        <Zone x={17} end={453} y={34} title="01   END VIEW  /  COMMUTATOR" />
-        <g transform="translate(235 213)">
-          <circle r="154" fill="url(#well)" stroke="#5f5f5f" strokeWidth="3" />
-          <circle r="146" stroke="#424242" fill="none" strokeWidth="5" />
-          {repeat(2, (i) => (
-            <g key={i} transform={`rotate(${180 * i})`}>
-              <path
-                d="M-75 -118Q0 -178 75 -118L48 -82Q0 -109 -48 -82Z"
-                fill="#3d3d3d"
-                stroke="#929292"
-                strokeWidth="2"
-              />
-              {repeat(8, (k) => (
-                <rect
-                  key={k}
-                  x="-56"
-                  y={-134 + k * 4.8}
-                  width="112"
-                  height="4.6"
-                  rx="2.3"
-                  fill="url(#copper)"
-                  stroke="#2d3235"
-                  strokeWidth=".8"
-                />
+        {drive ? (
+          <>
+            <Zone x={17} end={453} y={34} title="01   THREE-PHASE STATOR" />
+            <Stator />
+            {label('M2', 65, 83, 'BLDC', 'M114 86H155L176 114')}
+            {label('H1', 405, 346, 'Position', 'M361 324L311 294L279 255')}
+          </>
+        ) : (
+          <>
+            {' '}
+            <Zone x={17} end={453} y={34} title="01   END VIEW  /  COMMUTATOR" />
+            <g transform="translate(235 213)">
+              <circle r="154" fill="url(#well)" stroke="#5f5f5f" strokeWidth="3" />
+              <circle r="146" stroke="#424242" fill="none" strokeWidth="5" />
+              {repeat(2, (i) => (
+                <g key={i} transform={`rotate(${180 * i})`}>
+                  <path
+                    d="M-75 -118Q0 -178 75 -118L48 -82Q0 -109 -48 -82Z"
+                    fill="#3d3d3d"
+                    stroke="#929292"
+                    strokeWidth="2"
+                  />
+                  {repeat(8, (k) => (
+                    <rect
+                      key={k}
+                      x="-56"
+                      y={-134 + k * 4.8}
+                      width="112"
+                      height="4.6"
+                      rx="2.3"
+                      fill="url(#copper)"
+                      stroke="#2d3235"
+                      strokeWidth=".8"
+                    />
+                  ))}
+                  <path
+                    d="M-53 -88Q0 -120 53 -88L47 -75Q0 -100 -47 -75Z"
+                    fill="#747474"
+                    stroke="#9b9b9b"
+                  />
+                </g>
               ))}
-              <path d="M-53 -88Q0 -120 53 -88L47 -75Q0 -100 -47 -75Z" fill="#747474" stroke="#9b9b9b" />
+              <Commutator />
             </g>
-          ))}
-          <Commutator />
-        </g>
-        {label('L1', 66, 84, 'Field coil', 'M115 100H144L195 108')}
-        {label('M1', 401, 84, 'Armature', 'M351 100H331L287 160')}
-        {label('BR1', 65, 343, 'Brushes', 'M90 319L122 288L158 225')}
-        {label('K1', 405, 343, 'Copper bars', 'M368 319L318 291L269 241')}
+            {label('L1', 66, 84, 'Field coil', 'M115 100H144L195 108')}
+            {label('M1', 401, 84, 'Armature', 'M351 100H331L287 160')}
+            {label('BR1', 65, 343, 'Brushes', 'M90 319L122 288L158 225')}
+            {label('K1', 405, 343, 'Copper bars', 'M368 319L318 291L269 241')}
+          </>
+        )}
       </g>
       {!small && <path d="M560 43V392" stroke="#444" strokeDasharray="3 6" />}
       <g transform={small ? 'translate(0 390)' : 'translate(610 19)'}>
         <Zone x={17} end={453} y={34} title="02   SIDE VIEW  /  BLADE DRIVE" />
         <Drive />
-        {label('MB1', 74, 89, 'Bearing', 'M126 90H176L196 97')}
+        {drive
+          ? label('G1', 74, 89, 'Reduction', 'M126 90H176L196 97')
+          : label('MB1', 74, 89, 'Bearing', 'M126 90H176L196 97')}
         {label('CPL1', 397, 172, 'Coupling', 'M346 172H276')}
         {label('B1', 72, 175, 'Blades', 'M94 200L145 241L207 266')}
         <text className="tiny" x="234" y="384">

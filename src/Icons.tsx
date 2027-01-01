@@ -1,4 +1,35 @@
 const icons = {
+  arrow: <path d="M3 12h17m-7-7 7 7-7 7" />,
+  chart: <path d="M3 3v18h18M6 15l5-6 4 3 6-8" />,
+  RV1: <path d="M12 2v4m0 12v4M8 6h8v12H8zM4 19l16-14h-4" />,
+  FL1: <path d="M2 8h4q3-8 6 0 3-8 6 0h4M2 16h4q3 8 6 0 3 8 6 0h4M5 12h14" />,
+  R1: <path d="M2 12h4l2-5 4 10 4-10 2 5h4" />,
+  U1: <path d="M3 4h18v16H3zM3 20 21 4M5 10q1-4 3-2t3-2M13 16h5" />,
+  C2: <path d="M12 2v7M5 9h14M5 14h14M12 14v8M3 5h5m-2.5-2.5v5" />,
+  Q1: <path d="M3 3h18v18H3zM7 3v18m5-18v18m5-18v18M3 8h18M3 16h18" />,
+  U2: <path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3" />,
+  CS1: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M8 16l4-9 4 9m-6-3h4" />
+    </>
+  ),
+  H1: <path d="M2 17h4V7h6v10h6V7h4" />,
+  M2: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M7 16V8l5 5 5-5v8" />
+    </>
+  ),
+  G1: (
+    <>
+      <circle cx="10" cy="10" r="6" />
+      <circle cx="10" cy="10" r="2" />
+      <circle cx="18" cy="17" r="4" />
+      <path d="M10 2v2M2 10h2m6 6v2m6-8h2" />
+    </>
+  ),
+
   slow: (
     <>
       <circle cx="12" cy="12" r="9" />
@@ -212,6 +243,13 @@ const icons = {
   ),
 }
 
+export function Glyph({ name }: { name: keyof typeof icons }) {
+  return (
+    <g fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+      {icons[name]}
+    </g>
+  )
+}
 export type IconName = keyof typeof icons
 export function Icon({ name }: { name: IconName }) {
   return (

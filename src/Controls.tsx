@@ -1,30 +1,32 @@
+import { Logo } from './Selector'
+import { DriveControls } from './DrivePanel'
 import { motion } from 'motion/react'
 import { useSettings, useSimulation } from './hooks'
 import { Icon } from './Icons'
 import type { Fault } from './circuit'
 import type { PlaybackRate } from './simulation'
-import { groups, parts, compactNames, type View } from './parts'
+import { groups, upgradedGroups, partInfo, compactNames, type View } from './parts'
 import type { Selection } from './Symbols'
 import type { GuidePage } from './Guide'
 interface HeaderProps {
+  back: () => void
   view: View
   onSwitch: (v: View) => void
   reset: () => void
   guide: (page: GuidePage) => void
 }
-export function Header({ view, onSwitch, reset, guide }: HeaderProps) {
+export function Header({ view, onSwitch, reset, guide, back }: HeaderProps) {
+  const { drive } = useSimulation()
   return (
     <header>
       <div className="brand">
-        <svg viewBox="-24 -24 48 48" className="logo" aria-hidden="true">
-          {[0, 90, 180, 270].map((a) => (
-            <path key={a} transform={`rotate(${a})`} d="M-5 -6Q-6 -18 11 -21Q4 -15 6 -6Z" />
-          ))}
-          <circle r="4" />
-        </svg>
-        <h1>
-          Silver Crest<span>8 L food processor</span>
-        </h1>
+        <button id="systems" onClick={back} title="Choose a system" aria-label="Choose a system">
+          <Icon name="arrow" />
+          <Logo />
+          <span>
+            Silver Crest<small>{drive ? 'Optimized system' : 'Existing system'}</small>
+          </span>
+        </button>
       </div>
       <div className="tabs" role="group" aria-label="Drawing view">
         {(['circuit', 'motor'] as const).map((id) => (
@@ -73,6 +75,7 @@ export function Registry({
   toggle: () => void
 }) {
   const { fault } = useSettings()
+  const { drive } = useSimulation()
   const label = folded ? 'Expand components' : 'Collapse components'
   return (
     <aside>
@@ -91,11 +94,11 @@ export function Registry({
         </button>
       </div>
       <nav id="inventory" aria-label="Component key">
-        {groups.map(([label, ids]) => (
+        {(drive ? upgradedGroups : groups).map(([label, ids]) => (
           <section key={label}>
             <h3>{label}</h3>
             {ids.map((id) => {
-              const [name, basis] = parts[id]
+              const [name, basis] = partInfo(id, !!drive)
               return (
                 <button
                   key={id}
@@ -104,9 +107,10 @@ export function Registry({
                   title={name + ' · ' + basis}
                   aria-label={name + ', ' + id + ', ' + basis}
                   aria-pressed={ui.selected === id}
-                  className={[id === fault ? 'tripped' : '', ui.hovered === id ? 'hovered' : ''].join(
-                    ' ',
-                  )}
+                  className={[
+                    id === fault || (fault === 'JAM' && id === 'B1') ? 'tripped' : '',
+                    ui.hovered === id ? 'hovered' : '',
+                  ].join(' ')}
                   onClick={() => ui.onSelect(id)}
                   onPointerEnter={() => ui.onHover(id)}
                   onPointerLeave={() => ui.onHover(null)}
@@ -145,25 +149,29 @@ export function Controls({ onFault }: { onFault: (f: Fault) => void }) {
           <small>220 V · 50 Hz</small>
         </span>
       </button>
-      <div className="speeds" role="group" aria-label="Motor speed">
-        {([0, 1, 2] as const).map((n) => (
-          <button
-            key={n}
-            data-speed={n}
-            disabled={!ac && n !== 0}
-            aria-pressed={speed === n}
-            onClick={() => sim.speed(n)}
-          >
-            {n !== 0 && <i className={n === 2 ? 'level high' : 'level'} />}
-            {['Off', 'Low', 'High'][n]}
-          </button>
-        ))}
-      </div>
+      {sim.drive ? (
+        <DriveControls />
+      ) : (
+        <div className="speeds" role="group" aria-label="Motor speed">
+          {([0, 1, 2] as const).map((n) => (
+            <button
+              key={n}
+              data-speed={n}
+              disabled={!ac && n !== 0}
+              aria-pressed={speed === n}
+              onClick={() => sim.speed(n)}
+            >
+              {n !== 0 && <i className={n === 2 ? 'level high' : 'level'} />}
+              {['Off', 'Low', 'High'][n]}
+            </button>
+          ))}
+        </div>
+      )}
       <label className={'fault ' + (fault ? 'failed' : '')} title="Simulate a circuit interruption">
         <span>
           <Icon name="fault" />
         </span>
-        <span id="scenario">{conditions[fault]}</span>
+        <span id="scenario">{fault === 'JAM' ? 'Blade jam' : conditions[fault]}</span>
         <span>
           <Icon name="chevron" />
         </span>
@@ -173,11 +181,13 @@ export function Controls({ onFault }: { onFault: (f: Fault) => void }) {
           value={fault}
           onChange={(e) => onFault(e.target.value as Fault)}
         >
-          {Object.entries(conditions).map(([id, text]) => (
-            <option key={id} value={id}>
-              {text}
-            </option>
-          ))}
+          {Object.entries(sim.drive ? { ...conditions, JAM: 'Blade jam' } : conditions).map(
+            ([id, text]) => (
+              <option key={id} value={id}>
+                {text}
+              </option>
+            ),
+          )}
         </select>
       </label>
       <div className="play">
@@ -210,8 +220,8 @@ export function Controls({ onFault }: { onFault: (f: Fault) => void }) {
           id="step"
           className="iconButton"
           onClick={() => sim.step()}
-          title="Advance by 30 electrical degrees (→)"
-          aria-label="Pause and advance by 30 electrical degrees"
+          title={sim.drive ? 'Advance by 0.1 s (→)' : 'Advance by 30 electrical degrees (→)'}
+          aria-label={sim.drive ? 'Advance by 0.1 s' : 'Pause and advance by 30 electrical degrees'}
         >
           <Icon name="step" />
         </button>

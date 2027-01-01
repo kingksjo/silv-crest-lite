@@ -22,6 +22,7 @@ const { chromium } = require('playwright'),
     const click = (x) => p.locator(x).click(),
       read = (id) => p.locator(id).textContent(),
       eq = async (id, expected) => check.equal(await read(id), expected)
+    await click('#existing')
     await p.waitForSelector('#plot')
     await p.evaluate(() => document.fonts.ready)
     const plot = () => p.evaluate(() => document.getElementById('plot').toDataURL())
