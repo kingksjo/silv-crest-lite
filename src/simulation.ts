@@ -1,3 +1,4 @@
+import { stallSeconds } from './mechanics.ts'
 import { Monitor } from './monitor.ts'
 import { Controller, reduction, type Load, type Mode } from './controller.ts'
 import { model, sin, type Controls, type Speed, type Fault } from './circuit.ts'
@@ -40,7 +41,10 @@ export class Simulator {
   private clock = 48
   private angle = 0
   private travel = 0
-  private velocity = 0.53
+  private velocity = 0
+  private stallLeft = 0
+  readonly optimized: boolean
+  motor: Controller
   private probe: number | null = null
   private history: Sample[] = []
   private listeners = new Set<() => void>()
@@ -49,13 +53,13 @@ export class Simulator {
   monitor: Monitor
   drive?: Controller
   constructor(reduced = false, optimized = false) {
-    if (optimized) {
-      this.drive = new Controller()
-      this.velocity = 0
-    }
+    this.optimized = optimized
+    this.motor = new Controller(optimized)
+    if (optimized) this.drive = this.motor
     this.reduced = reduced
     this.settings = initial(reduced)
-    this.monitor = new Monitor(this.settings, this.drive)
+    this.motor.apply(this.settings, this.settings)
+    this.monitor = new Monitor(this.settings, this.motor)
     this.circuit = model(this.settings)
     this.record()
     this.frame = this.snapshot()
@@ -125,7 +129,8 @@ export class Simulator {
     this.finishProbe()
     const previous = this.settings
     this.settings = { ...previous, ...changes }
-    this.drive?.apply(previous, this.settings)
+    this.motor.apply(previous, this.settings)
+    this.velocity = this.motor.bladeSpeed / 1800
     this.monitor.configure(this.settings)
     this.circuit = model(this.settings)
     this.record()
@@ -135,11 +140,20 @@ export class Simulator {
     this.configure({ ac: !this.settings.ac, speed: 0 })
   }
   speed(speed: Speed) {
-    if (this.settings.ac && !(speed && this.drive && (this.drive.interlocked || this.settings.fault)))
+    if (
+      this.settings.ac &&
+      !(
+        speed &&
+        (this.drive?.interlocked || this.settings.fault === 'JAM' || (this.drive && this.settings.fault))
+      )
+    )
       this.configure({ speed })
   }
   fault(fault: Fault) {
-    this.configure({ fault, speed: fault && !this.drive ? this.settings.speed : 0 })
+    if (fault === 'JAM' && this.settings.fault === 'JAM') return
+    this.stallLeft = fault === 'JAM' && !this.drive && this.circuit.active ? stallSeconds : 0
+    const keepContact = fault && !this.drive && (fault !== 'JAM' || this.stallLeft > 0)
+    this.configure({ fault, speed: keepContact ? this.settings.speed : 0 })
   }
   setMode(mode: Mode) {
     if (this.drive) {
@@ -148,8 +162,7 @@ export class Simulator {
     }
   }
   setLoad(load: Load) {
-    if (this.drive) this.drive.load = load
-    this.monitor.load = load
+    this.motor.load = load
     this.configure({})
   }
   rate(rate: PlaybackRate) {
@@ -163,13 +176,14 @@ export class Simulator {
     this.probe = null
     this.clock = 48
     this.angle = this.travel = 0
-    if (this.drive) {
-      this.drive = new Controller()
-    }
-    this.velocity = this.drive ? 0 : 0.53
+    this.motor = new Controller(this.optimized)
+    if (this.optimized) this.drive = this.motor
+    this.stallLeft = 0
+    this.velocity = 0
     this.history = []
     this.settings = initial(this.reduced)
-    this.monitor = new Monitor(this.settings, this.drive)
+    this.motor.apply(this.settings, this.settings)
+    this.monitor = new Monitor(this.settings, this.motor)
     this.configure(this.settings)
   }
   inspect(d: number) {
@@ -193,26 +207,39 @@ export class Simulator {
     if (!this.settings.paused && seconds > 0) this.advance(seconds * 225 * this.settings.rate)
   }
   private advance(degrees: number) {
-    const n = Math.max(1, Math.ceil(degrees / 1.875)),
-      dt = degrees / (n * 225)
-    const target = this.circuit.active ? (this.circuit.low ? 0.53 : 1) : 0
-    for (let i = 1; i <= n; i++) {
-      if (this.drive) {
-        this.drive.update(this.settings, dt)
-        this.monitor.update(dt)
-        this.velocity = this.drive.bladeSpeed / 1800
-        this.angle = (this.angle + this.velocity * dt * 320) % (360 * reduction)
-        this.travel = (this.travel + dt * 55) % 28.1
-        continue
-      }
+    const duration = degrees / 225
+    const targetClock = this.clock + degrees
+    const n = Math.max(1, Math.ceil(duration * 120 - 1e-9))
+    const advanceStep = (dt: number) => {
+      this.clock += dt * 225
+      this.motor.update(this.settings, dt)
       this.monitor.update(dt)
-      const value = this.circuit.voltage(this.clock + (degrees * i) / n)
-      this.travel = (this.travel + value * dt * 87) % 28.1
-      this.velocity += (target - this.velocity) * (1 - Math.exp(-dt * (target ? 3.8 : 2.2)))
-      if (!target && this.velocity < 0.01) this.velocity = 0
-      this.angle = (this.angle + this.velocity * dt * 190) % 360
+      this.velocity = this.motor.bladeSpeed / 1800
+      const gear = this.drive ? reduction : 1
+      this.angle = (this.angle + this.velocity * dt * 190 * gear) % (360 * gear)
+      this.travel = (this.travel + dt * (this.drive ? 55 : this.circuit.voltage(this.clock) * 87)) % 28.1
     }
-    this.clock += degrees
+    for (let i = 0; i < n; i++) {
+      let dt = duration / n
+      if (this.stallLeft > 0) {
+        const before = Math.min(this.stallLeft, dt)
+        advanceStep(before)
+        dt -= before
+        this.stallLeft -= before
+        if (this.stallLeft < 1e-10) {
+          this.stallLeft = 0
+          // The assumed trip releases the speed contact. All electrical
+          // channels and the voltage trace switch at the very same instant.
+          this.settings = { ...this.settings, speed: 0 }
+          this.motor.update(this.settings, 0)
+          this.circuit = model(this.settings)
+          this.monitor.configure(this.settings)
+          this.record()
+        }
+      }
+      if (dt > 1e-12) advanceStep(dt)
+    }
+    this.clock = targetClock
     while (this.history.length > 1 && this.history[1].start < this.clock - span)
       this.history = this.history.slice(1)
     this.publish()

@@ -31,9 +31,10 @@ test('All four budgets bound all five loads', () => {
       s.setMode(mode)
       s.setLoad(load)
       s.tick(4)
-      const watts = Math.min(modes[mode], loads[load])
-      assert.equal(read().watts, watts)
-      assert.equal(read().rpm, Math.round((1800 * watts) / loads[load]))
+      assert.ok(read().watts > 0 && read().watts <= modes[mode])
+      assert.ok(read().rpm > 0 && read().rpm <= 1800)
+      if (read().state === 'Power limited') assert.equal(read().watts, modes[mode])
+      else assert.ok(Math.abs(read().rpm - 1800) < 2)
       assert.ok(read().history.every((p) => p.watts <= p.limit && p.limit <= modes[mode]))
       assert.ok(read().torque! > 0)
     }

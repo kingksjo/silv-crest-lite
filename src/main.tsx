@@ -1,3 +1,4 @@
+import { Schematic } from './Schematic'
 import { Selector, type System } from './Selector'
 import { DriveStatus, DriveNote } from './DrivePanel'
 import { useEffect, useState } from 'react'
@@ -74,7 +75,8 @@ function Workbench({ back, compare }: { back: () => void; compare: () => void })
   const [popup, setPopup] = useState(false)
   const [revision, bump] = useState(0)
   const small = useMedia('(max-width:900px)')
-  useClock(page !== null)
+  const [sheets, setSheets] = useState(false)
+  useClock(page !== null || sheets)
   function onSwitch(next: View) {
     if (next === view) return
     setView(next)
@@ -103,7 +105,7 @@ function Workbench({ back, compare }: { back: () => void; compare: () => void })
   }
   useEffect(() => {
     function key(e: KeyboardEvent) {
-      if (page || e.altKey || e.metaKey || e.ctrlKey || e.defaultPrevented || e.repeat) return
+      if (page || sheets || e.altKey || e.metaKey || e.ctrlKey || e.defaultPrevented || e.repeat) return
       if (e.key === 'Escape') {
         if (popup) setPopup(false)
         else setFocus(false)
@@ -122,7 +124,7 @@ function Workbench({ back, compare }: { back: () => void; compare: () => void })
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [page, sim, popup])
+  }, [page, sim, popup, sheets])
   const ui = { selected, hovered, onHover, onSelect }
   return (
     <div
@@ -134,7 +136,7 @@ function Workbench({ back, compare }: { back: () => void; compare: () => void })
         focus ? 'focus' : '',
       ].join(' ')}
     >
-      <Header {...{ view, onSwitch, guide, reset, back }} />
+      <Header schematic={() => setSheets(true)} {...{ view, onSwitch, guide, reset, back }} />
       <main>
         <Registry ui={ui} folded={folded} toggle={() => fold(!folded)} />
         <section id="bench" aria-label="Food processor workbench">
@@ -179,6 +181,7 @@ function Workbench({ back, compare }: { back: () => void; compare: () => void })
           <Icon name="close" />
         </button>
       )}
+      {sheets && <Schematic close={() => setSheets(false)} />}
       {page && <Guide page={page} close={() => guide(null)} />}
     </div>
   )

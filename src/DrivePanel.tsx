@@ -71,7 +71,7 @@ export function DriveNote() {
                   : d.state === 'Soft start'
                     ? `Ramping · ${d.limit} W of ${modes[d.mode]} W`
                     : d.state === 'Power limited'
-                      ? `${loads[d.load]} W requested · Blade speed reduced.`
+                      ? `${loads[d.load]} N·m cutting load · Power capped.`
                       : `${d.watts} W input · ${modes[d.mode] - d.watts} W below the limit.`}
     </span>
   )

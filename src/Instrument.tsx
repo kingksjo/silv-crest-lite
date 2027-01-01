@@ -108,12 +108,8 @@ export function Instrument({ compare }: { compare: () => void }) {
               ['Current', r.amps.toFixed(2) + ' A'],
               ['PF', displayPF(r)],
               ['Energy', r.wh.toFixed(3) + ' Wh'],
-              ...(drive
-                ? [
-                    ['Blade', drive.rpm + ' rpm'],
-                    ['Torque', drive.torque ? drive.torque.toFixed(2) + ' Nm' : '—'],
-                  ]
-                : []),
+              ['Blade', Math.round(r.rpm) + ' rpm'],
+              ['Torque', r.torque.toFixed(2) + ' Nm'],
             ].map(([k, v]) => (
               <div key={k}>
                 {k}
@@ -124,7 +120,7 @@ export function Instrument({ compare }: { compare: () => void }) {
           {expanded && (
             <div className="extraData">
               Apparent load · {Math.round(r.amps * 220)} VA · {capacityPercentFor(r.amps * 220)}% of 3.5
-              kVA · Modeled values
+              kVA · {(r.work / 1000).toFixed(2)} kJ cutting work · Modeled values
             </div>
           )}
         </>

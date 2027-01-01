@@ -2,8 +2,8 @@ import { useEffect, useLayoutEffect, useState, useSyncExternalStore, useRef } fr
 import { Session } from './session'
 import { Logo, Comparison, motors } from './Selector'
 import { Icon } from './Icons'
-import { factors, assumed, type Reading } from './monitor'
-import { modes, loads, type Mode, type Load } from './controller'
+import { factors, type Reading } from './monitor'
+import { modes, loads, workTarget, type Mode, type Load } from './controller'
 import { GraphTabs, Plot, type Graph } from './Plot'
 import type { PlaybackRate } from './simulation'
 import { useMedia } from './hooks'
@@ -17,35 +17,48 @@ export function MonitoringGuide() {
         15 s and a jam at 20 s. It pauses at 23 s. Choosing a load or stopping the motors switches to
         manual control. Replay starts a fresh test with your selected speed and budget.
       </p>
-      <h3>Power demand</h3>
+      <h3>One blade load</h3>
       <p>
-        Both curves show modeled real input power averaged over electrical cycles. Existing High and the
-        proposed drive use these illustrative requests in watts before limiting.
+        Both drives encounter the same assumed cutting torque and blade inertia (0.006 kg·m²). The blade
+        accelerates when drive torque exceeds cutting torque and drag. Each drive can reach a different
+        speed.
       </p>
       <table>
         <thead>
           <tr>
             <th>Load</th>
-            <th>Existing</th>
-            <th>Optimized</th>
+            <th>Cutting torque</th>
+            <th>At 1,800 rpm</th>
           </tr>
         </thead>
         <tbody>
           {(Object.keys(loads) as Load[]).map((l) => (
             <tr key={l}>
               <td>{l}</td>
-              <td>{assumed[l]}</td>
-              <td>{loads[l]}</td>
+              <td>{loads[l].toFixed(2)} N·m</td>
+              <td>{Math.round(loads[l] * 60 * Math.PI)} W</td>
             </tr>
           ))}
         </tbody>
       </table>
       <p>
-        Existing Low uses 60% of the High scenario. High adds a 1,100 W startup pulse that decays with a
-        0.23 s time constant. A small periodic variation represents cutting. The jam example assumes
-        2,600 W for half a second before a hypothetical cutoff. Actual stall current and protection are
-        unknown. The proposed controller ramps over two seconds, reduces speed at its limit and cuts
-        drive immediately on a jam.
+        Cutting work integrates cutting torque times blade speed in radians per second. Empty running
+        contributes no cutting work. Wh/kJ compares electrical energy per unit of cutting work. Energy
+        captures elapsed time and Wh when each shaft first delivers 5 kJ to the food, including
+        electricity spent starting and idling. Neither work nor elapsed time measures food consistency.
+      </p>
+      <h3>Input power and stalls</h3>
+      <p>
+        Input power covers drive torque times angular speed, conversion losses, a torque-squared loss and
+        fixed running losses. The existing drive follows an assumed torque–speed curve. The proposed
+        drive targets 1,800 rpm and limits torque to stay inside a two-second power ramp. Model
+        coefficients are provisional.
+      </p>
+      <p>
+        A jam locks both shafts. The proposed bridge disables immediately. Existing High remains
+        energized for an assumed 0.5 s at zero speed, dissipating 2,600 W as loss. Its speed contact then
+        releases. Low has less stall torque. Clear the jam and restart manually. Protection timing and
+        actual stall power are unknown.
       </p>
       <h3>Waveform</h3>
       <p>
@@ -165,7 +178,7 @@ function Panel({ session: s, opt }: { session: Session; opt: boolean }) {
         {[
           ['Input power', Math.round(m.watts), 'W'],
           ['Current', m.amps.toFixed(2), 'A'],
-          ['Power factor', displayPF(m), ''],
+          ['Blade speed', Math.round(m.rpm), 'rpm'],
           ['Energy', m.wh.toFixed(3), 'Wh'],
         ].map(([name, value, unit], i) => (
           <div key={name}>
@@ -176,6 +189,16 @@ function Panel({ session: s, opt }: { session: Session; opt: boolean }) {
             </b>
           </div>
         ))}
+      </div>
+      <div className="workReadout">
+        <span>
+          Cutting work <strong>{(m.work / 1000).toFixed(2)} kJ</strong>
+        </span>
+        <span title="Electrical energy per kilojoule of cutting work">
+          {m.work >= 100 ? ((1000 * m.wh) / m.work).toFixed(3) + ' Wh/kJ' : '— Wh/kJ'}
+        </span>
+        <span>Drive {m.torque.toFixed(2)} N·m</span>
+        <span>PF {displayPF(m)}</span>
       </div>
     </section>
   )
@@ -412,13 +435,43 @@ export function Compare({ session: s, back }: { session: Session; back: () => vo
                     : 'Real input power · 30 s window'}
               </span>
             )}
-            <span>Drag to pause and inspect</span>
+            <span className="loadNm">
+              {s.jammed ? 'Shaft locked' : loads[s.load].toFixed(2) + ' N·m cutting torque'} · Drag to
+              inspect
+            </span>
           </div>
         </div>
         <div className="pairCards">
           <Panel session={s} opt={false} />
           <Panel session={s} opt />
         </div>
+        {graph === 'Energy' && (
+          <section className="milestone" aria-label="Equal cutting work">
+            <div>
+              <b>First {workTarget / 1000} kJ of cutting work</b>
+              <small>Same mechanical work · Food texture may differ</small>
+            </div>
+            {[s.existing, s.optimized].map((m, i) => {
+              const mark = m.motor.checkpoint,
+                r = m.monitor.read()
+              return (
+                <div key={i}>
+                  <span>{i ? 'Optimized' : 'Existing'}</span>
+                  <strong>
+                    {mark
+                      ? mark.wh.toFixed(3) + ' Wh · ' + mark.time.toFixed(2) + ' s'
+                      : (r.work / 1000).toFixed(2) + ' / 5 kJ'}
+                  </strong>
+                  <progress
+                    aria-label={i ? 'Optimized work' : 'Existing work'}
+                    max={workTarget}
+                    value={Math.min(r.work, workTarget)}
+                  />
+                </div>
+              )
+            })}
+          </section>
+        )}
         <div className="labFooter">
           <span>
             <Icon name="info" />

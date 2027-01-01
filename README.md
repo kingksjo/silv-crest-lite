@@ -20,7 +20,9 @@ The three graphs share a clock. In the comparison, frost white shows the existin
 
 Drag the graph to pause and measure, or focus it and use the arrow keys. In the comparison, pin a point on Power demand or Energy and select Waveform to examine both currents at that time. The cards retain the latest operating state. Resume to clear the probe. Use the expand button for a larger plot.
 
-The High scenario assumes 180, 460, 820, 1,300 and 1,800 W for an empty bowl, vegetables, meat, yam and dense yam. Low scales the request to 60%. A decaying start pulse, a small cutting variation and a hypothetical 2,600 W stall for half a second illustrate changes in load. The waveform assumes a power factor of 0.78 on High, an ideal half-wave current on Low, and 0.96 for the proposed drive. These values are illustrative. Actual power, jam protection, chopping performance and the cause of the inverter shutdown remain unknown.
+The machines now share one blade resistance table. The cards show blade rpm, drive torque, cutting work and electrical Wh per kJ of cutting work. Energy also shows each machine’s first 5 kJ checkpoint. A slower blade may require more time to deliver equal work. These estimates depend on assumed drive curves and load torque. See [ENGINEERING.md](ENGINEERING.md) for equations, units and limitations.
+
+The jam locks both shafts. The existing branch retains applied voltage until an illustrative cutoff after half a second. The proposed drive inhibits immediately. The waveform assumes a power factor of 0.78 on High, an ideal half-wave current on Low, and 0.96 for the proposed drive. Actual power, jam protection, chopping performance and the cause of the inverter shutdown remain unknown.
 
 **Compare energy** opens an independent calculator. Each example uses average input watts multiplied by minutes and divided by 60. Apparent power is watts divided by power factor. The 1,500 W and 0.70 PF starting values for the existing machine are illustrative. The comparison has no measurements from the physical unit. Try doubling the proposed run time to see how a lower wattage can still cost more energy per batch.
 
@@ -35,7 +37,17 @@ The High scenario assumes 180, 460, 820, 1,300 and 1,800 W for an empty bowl, ve
 
 The controller is a functional model of a proposed power-limited drive. The controls and display do not simulate individual transistor edges or solve field-oriented control equations. The source is 220 V RMS. The proposed power factor is 0.96. Displayed AC current is real power divided by voltage and power factor. Load percentage divides apparent power by 3,500 VA. This excludes other loads, transients and energy losses in the battery system. Standby and precharge energy are omitted.
 
-At full speed the assumed requests are 95 W empty, 300 W vegetables, 550 W meat, 850 W yam and 1,300 W dense yam. A linear startup envelope and 500 W/s increase limit constrain demand. The model reduces target blade speed from 1,800 rpm in proportion to available power when demand exceeds the ceiling. An illustrative 4∶1 gearbox, 80% motor efficiency and 90% transmission efficiency give an approximate steady-state blade torque. The Wh counter integrates modeled input over simulated run time. This cannot predict finished food consistency, overload thresholds or compatibility with a particular inverter.
+Both machines use the same assumed blade inertia, drag and food torque. The controller targets 1,800 blade rpm and limits drive torque using an averaged input-power calculation. A linear startup envelope and 500 W/s increase limit constrain input. The simulated plant omits detailed electromagnetic, thermal and switching behavior.
+
+## Electrical review sheets
+
+Open **Optimized system → Schematic**. Select a component to inspect its logical terminals, then choose a terminal to follow the named net to another component. Use the zoom controls and scroll to inspect small details. Close the drawing to resume the workbench. Print all four sheets or download the terminal list directly from this view.
+
+- [SC8-schematic.pdf](SC8-schematic.pdf) includes AC input, DC link, bridge and control sheets for review.
+- [SC8-terminals.csv](SC8-terminals.csv) lists 204 logical terminals across 52 component and module references.
+- [ENGINEERING.md](ENGINEERING.md) explains preliminary sizing assumptions, open safety questions, limitations and the mechanical energy balance.
+
+The proposed circuit requires component selection, module design, insulation engineering and physical validation before any build. The drawings include hazardous mains and retained DC energy.
 
 ## Existing system
 
@@ -55,7 +67,7 @@ Select a drawing symbol or a component in the left rail to see its function and 
 
 ### Existing system limits
 
-The processor's exterior and nameplate inform the controls, coupling, blades and supply. The circuit represents one possible universal motor, series field, diode speed control and protective devices. No internal wiring was traced. The external AC source is ideal. Current direction and motion are illustrative. The circuit omits inductance, back EMF, electromagnetic transients and real protection thresholds. The load scenarios describe the electrical input without solving the mechanics of chopping. It cannot establish power consumption, diagnose the inverter shutdown or serve as a wiring or repair guide.
+The processor's exterior and nameplate inform the controls, coupling, blades and supply. The circuit represents one possible universal motor, series field, diode speed control and protective devices. No internal wiring was traced. The external AC source is ideal. Current direction and motion are illustrative. The circuit omits inductance, back EMF, electromagnetic transients and real protection thresholds. Cutting resistance is a prescribed torque. Food fragmentation, blade contact and actual motor losses remain unmeasured. It cannot establish power consumption, diagnose the inverter shutdown or serve as a wiring or repair guide.
 
 ## Development
 
@@ -73,8 +85,10 @@ Run `npx playwright install chromium` followed by `npm run test:ui` to verify th
 
 ## Architecture
 
+- `src/sheets.ts` holds the component records and terminal connections. `src/Schematic.tsx` renders the interactive SVG sheets and print view. `verify-schematic.cjs` checks navigation and generates the PDF and CSV.
+
 - `src/Selector.tsx` provides the full-screen chooser and comparison. `art/motors.py` creates original studio renders of an illustrative armature and brushless motor. The embedded WebP files are provided. Blender is optional for regenerating them.
-- `src/controller.ts` models the proposed drive. `src/DrivePanel.tsx` provides the optimized controls. `src/Brushless.tsx` draws the proposed power stages, control signals and stator.
+- `src/mechanics.ts` integrates both rotors and the energy balance. `src/controller.ts` applies the drive limits and records work checkpoints. `src/DrivePanel.tsx` provides the optimized controls. `src/Brushless.tsx` draws the proposed power stages, control signals and stator.
 
 - `src/session.ts` advances the paired simulators to identical workload boundaries. `src/Compare.tsx` handles synchronized playback and manual tests.
 - `src/monitor.ts` synthesizes line current and stores power and energy histories. `src/Plot.tsx` draws the three graphs for the pair and the standalone `src/Instrument.tsx` panels.

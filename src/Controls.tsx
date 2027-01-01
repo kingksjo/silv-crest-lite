@@ -10,13 +10,14 @@ import { groups, upgradedGroups, partInfo, compactNames, type View } from './par
 import type { Selection } from './Symbols'
 import type { GuidePage } from './Guide'
 interface HeaderProps {
+  schematic: () => void
   back: () => void
   view: View
   onSwitch: (v: View) => void
   reset: () => void
   guide: (page: GuidePage) => void
 }
-export function Header({ view, onSwitch, reset, guide, back }: HeaderProps) {
+export function Header({ view, onSwitch, reset, guide, back, schematic }: HeaderProps) {
   const { drive } = useSimulation()
   return (
     <header>
@@ -49,6 +50,17 @@ export function Header({ view, onSwitch, reset, guide, back }: HeaderProps) {
         ))}
       </div>
       <div className="actions">
+        {drive && (
+          <button
+            id="showSheets"
+            title="Electrical schematic"
+            aria-label="Electrical schematic"
+            onClick={schematic}
+          >
+            <Icon name="scheme" />
+            <span>Schematic</span>
+          </button>
+        )}
         <button id="notes" aria-label="Model guide" onClick={() => guide('guide')}>
           <Icon name="book" />
           <span>Model guide</span>
@@ -158,7 +170,7 @@ export function Controls({ onFault }: { onFault: (f: Fault) => void }) {
             <button
               key={n}
               data-speed={n}
-              disabled={!ac && n !== 0}
+              disabled={(!ac || fault === 'JAM') && n !== 0}
               aria-pressed={speed === n}
               onClick={() => sim.speed(n)}
             >
@@ -198,13 +210,11 @@ export function Controls({ onFault }: { onFault: (f: Fault) => void }) {
           value={fault}
           onChange={(e) => onFault(e.target.value as Fault)}
         >
-          {Object.entries(sim.drive ? { ...conditions, JAM: 'Blade jam' } : conditions).map(
-            ([id, text]) => (
-              <option key={id} value={id}>
-                {text}
-              </option>
-            ),
-          )}
+          {Object.entries({ ...conditions, JAM: 'Blade jam' }).map(([id, text]) => (
+            <option key={id} value={id}>
+              {text}
+            </option>
+          ))}
         </select>
       </label>
       <div className="play">

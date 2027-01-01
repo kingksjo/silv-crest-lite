@@ -8,7 +8,7 @@ const near = (actual: number, expected: number, tolerance = 1e-7) =>
 test('The two traces start empty and advance across every workload boundary together', () => {
   const s = new Session()
   assert.equal(s.existing.monitor.history(false).length, 1)
-  near(s.existing.monitor.read().watts, 1280)
+  near(s.existing.monitor.read().watts, 2600)
   near(s.optimized.monitor.read().watts, 0)
   s.tick(3)
   assert.equal(s.load, 'Yam')
@@ -34,7 +34,7 @@ test('The two traces start empty and advance across every workload boundary toge
   assert.equal(s.done, true)
   assert.equal(s.time, 23)
   near(s.optimized.monitor.at(12).watts, 800)
-  assert.ok(s.existing.monitor.at(12).watts > 1700)
+  assert.ok(s.existing.monitor.at(12).watts > 1500)
   near(s.existing.monitor.at(20).watts, 2600)
   near(s.existing.monitor.at(21).watts, 0)
   s.jam()

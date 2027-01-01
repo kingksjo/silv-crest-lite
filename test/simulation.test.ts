@@ -43,12 +43,14 @@ for (const fault of ['S0', 'TH1', 'F1'] as const) {
 }
 test('A supply interruption stops drive, blades coast, and power restoration leaves the machine off', () => {
   const sim = new Simulator()
+  sim.tick(1)
+  const previous = sim.getFrame().velocity
   sim.power()
   sim.speed(2)
   assert.equal(sim.settings.speed, 0)
   assert.equal(sim.getFrame().input, 0)
-  sim.tick(0.15)
-  assert.ok(sim.getFrame().velocity > 0 && sim.getFrame().velocity < 0.53)
+  sim.tick(0.04)
+  assert.ok(sim.getFrame().velocity > 0 && sim.getFrame().velocity < previous)
   sim.tick(3)
   assert.equal(sim.getFrame().velocity, 0)
   sim.power()

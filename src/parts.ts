@@ -29,7 +29,7 @@ export const parts = {
   U1: [
     'Active PFC',
     'Proposed',
-    'A rectifier and active power factor correction stage shape input current as they feed the DC bus. Higher power factor reduces VA at the same input watts.',
+    'BR1 and the active power factor correction stage on E02 shape input current as they feed the DC bus. Higher power factor reduces VA at the same input watts.',
   ],
   C2: [
     'DC bus',
@@ -44,12 +44,12 @@ export const parts = {
   U2: [
     'Motor controller',
     'Proposed',
-    'The controller ramps the input limit over two seconds. When cutting resistance rises it reduces speed to stay within the selected budget.',
+    'U2 receives line power from U3. The model ramps the limit over two seconds. When cutting resistance rises it reduces speed to stay within the selected budget.',
   ],
   CS1: [
     'Current sensor',
     'Proposed',
-    'Current feedback helps the controller limit torque and detect a blocked blade. The displayed AC current is calculated from input watts, voltage and power factor.',
+    'CS1 and CS2 sense phase currents for torque control. U3 measures real AC input power separately. The displayed AC current is calculated from input watts, voltage and power factor.',
   ],
   H1: [
     'Rotor sensor',
@@ -206,7 +206,7 @@ export function partInfo(id: PartId, optimized: boolean) {
       return [
         'Lid interlock',
         'Proposed',
-        'An open lid inhibits gate commands. Reclosing the lid does not automatically restart the machine.',
+        'Opening S0 inhibits the gate driver through U9 and trips U8. Reclosing the lid does not automatically restart the machine.',
       ] as const
     if (id === 'CPL1')
       return [

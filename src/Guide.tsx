@@ -81,17 +81,17 @@ export function Guide({ page, close }: { page: GuidePage; close: () => void }) {
               clears both and replays startup. One step advances 0.1 seconds.
             </p>
             <p>
-              Assumed demands are 95 W empty, 300 W for vegetables, 550 W for meat, 850 W for yam and
-              1,300 W for dense yam. The input stays within the selected budget. The current readout is
-              input watts divided by 220 V and an assumed 0.96 power factor. The 3.5 kVA fraction
-              excludes other loads and cannot establish compatibility.
+              The same bowl resistance applies to either machine. Select Schematic to review the proposed
+              power and control connections. The current readout is input watts divided by 220 V and an
+              assumed 0.96 power factor. The 3.5 kVA fraction excludes other loads and cannot establish
+              compatibility.
             </p>
             <h3 id="motorTitle">Motor and reduction drive</h3>
             <p>
-              The model scales a 1,800 rpm blade target by available power divided by requested power, up
-              to full speed. Nominal motor efficiency is 80%. A 4∶1 reduction with 90% efficiency boosts
-              torque. Torque appears only near steady speed. White and blue-gray coils illustrate
-              opposite magnetic field directions. Animation is slowed for viewing.
+              A 4∶1 gearbox and a combined 81% conversion factor relate blade power to electrical demand
+              before fixed and torque-dependent losses. Torque is shown at the output shaft. White and
+              blue-gray coils illustrate opposite magnetic field directions. Animation is slowed for
+              viewing.
             </p>
             <h3>Interruptions</h3>
             <p>
