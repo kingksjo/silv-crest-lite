@@ -29,6 +29,15 @@ export class Controller {
   private limit = 0
   private rpm = 0
   private points: Point[] = [{ t: 0, watts: 0, limit: 0 }]
+  get inputWatts() {
+    return this.watts
+  }
+  get wattHours() {
+    return this.wattSeconds / 3600
+  }
+  get ceiling() {
+    return this.limit
+  }
   get bladeSpeed() {
     return this.rpm
   }

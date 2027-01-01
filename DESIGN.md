@@ -17,3 +17,7 @@ Treat the circuit and the two traces as the primary working surfaces. Keep a fix
 Present the existing and optimized systems at equal visual weight. The two custom component renders are illustrative studies, separate from the schematic and its evidence labels. Keep the comparison accessible before entering either system. Return through the brand arrow and freeze the inactive simulation.
 
 The two drawings use common selection and playback controls. In the optimized drawing, dashed arrows carry sensor and controller signals. Moving dots indicate power transfer. Input power and its limit use one axis. The original scope retains two voltage axes. Use the guide to disclose assumed values and test conditions.
+
+## Live comparison
+
+Keep the shared workload and time controls above the plot. Align the system cards below it. Frost white identifies the existing drive and muted blue identifies the proposal. Use one scale for the two machines in each physical quantity. Give the common supply its own voltage axis above the two current traces. Use dotted lines for workload events. Keep the three graphs and probe available without changing the ongoing test. When an earlier sample is selected, label the waveform with its timestamp and keep both cards at the latest state.

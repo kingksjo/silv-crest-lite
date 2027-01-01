@@ -1,3 +1,4 @@
+import { loads, type Load } from './controller'
 import { Logo } from './Selector'
 import { DriveControls } from './DrivePanel'
 import { motion } from 'motion/react'
@@ -166,6 +167,22 @@ export function Controls({ onFault }: { onFault: (f: Fault) => void }) {
             </button>
           ))}
         </div>
+      )}
+      {!sim.drive && (
+        <label className="existingLoad">
+          {sim.monitor.load}
+          <Icon name="chevron" />
+          <select
+            id="load"
+            aria-label="Bowl load"
+            value={sim.monitor.load}
+            onChange={(e) => sim.setLoad(e.target.value as Load)}
+          >
+            {Object.keys(loads).map((l) => (
+              <option key={l}>{l}</option>
+            ))}
+          </select>
+        </label>
       )}
       <label className={'fault ' + (fault ? 'failed' : '')} title="Simulate a circuit interruption">
         <span>

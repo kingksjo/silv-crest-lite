@@ -1,3 +1,4 @@
+import { Monitor } from './monitor.ts'
 import { Controller, reduction, type Load, type Mode } from './controller.ts'
 import { model, sin, type Controls, type Speed, type Fault } from './circuit.ts'
 export type PlaybackRate = 0.5 | 1 | 2
@@ -45,6 +46,7 @@ export class Simulator {
   private listeners = new Set<() => void>()
   private reduced: boolean
   private frame: ReturnType<Simulator['snapshot']>
+  monitor: Monitor
   drive?: Controller
   constructor(reduced = false, optimized = false) {
     if (optimized) {
@@ -53,6 +55,7 @@ export class Simulator {
     }
     this.reduced = reduced
     this.settings = initial(reduced)
+    this.monitor = new Monitor(this.settings, this.drive)
     this.circuit = model(this.settings)
     this.record()
     this.frame = this.snapshot()
@@ -123,6 +126,7 @@ export class Simulator {
     const previous = this.settings
     this.settings = { ...previous, ...changes }
     this.drive?.apply(previous, this.settings)
+    this.monitor.configure(this.settings)
     this.circuit = model(this.settings)
     this.record()
     this.publish()
@@ -144,10 +148,9 @@ export class Simulator {
     }
   }
   setLoad(load: Load) {
-    if (this.drive) {
-      this.drive.load = load
-      this.configure({})
-    }
+    if (this.drive) this.drive.load = load
+    this.monitor.load = load
+    this.configure({})
   }
   rate(rate: PlaybackRate) {
     this.settings = { ...this.settings, rate }
@@ -162,11 +165,12 @@ export class Simulator {
     this.angle = this.travel = 0
     if (this.drive) {
       this.drive = new Controller()
-      this.settings = initial(this.reduced)
     }
     this.velocity = this.drive ? 0 : 0.53
     this.history = []
-    this.configure(initial(this.reduced))
+    this.settings = initial(this.reduced)
+    this.monitor = new Monitor(this.settings, this.drive)
+    this.configure(this.settings)
   }
   inspect(d: number) {
     this.probe = Math.max(this.clock - span, Math.min(this.clock, d))
@@ -195,11 +199,13 @@ export class Simulator {
     for (let i = 1; i <= n; i++) {
       if (this.drive) {
         this.drive.update(this.settings, dt)
+        this.monitor.update(dt)
         this.velocity = this.drive.bladeSpeed / 1800
         this.angle = (this.angle + this.velocity * dt * 320) % (360 * reduction)
         this.travel = (this.travel + dt * 55) % 28.1
         continue
       }
+      this.monitor.update(dt)
       const value = this.circuit.voltage(this.clock + (degrees * i) / n)
       this.travel = (this.travel + value * dt * 87) % 28.1
       this.velocity += (target - this.velocity) * (1 - Math.exp(-dt * (target ? 3.8 : 2.2)))

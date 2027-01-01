@@ -1,5 +1,5 @@
 import { useFrame, useSimulation, useSettings } from './hooks'
-import { modes, loads, pf, capacityPercent, type Load, type Mode, type DriveState } from './controller'
+import { modes, loads, type Load, type Mode, type DriveState } from './controller'
 import type { PartId } from './parts'
 import { Icon } from './Icons'
 export function DriveControls() {
@@ -127,88 +127,5 @@ export function DriveSummary() {
       </span>
       <BatchMeter />
     </>
-  )
-}
-export function PowerScope() {
-  const d = useFrame().drive!,
-    { paused } = useSettings()
-  const x = (t: number) => 500 - Math.min(10, d.t - t) * 50
-  const y = (v: number) => 105 - v / 10
-  const trace = (k: 'limit' | 'watts') =>
-    d.history.map((p, i) => (i ? 'L' : 'M') + x(p.t).toFixed(1) + ' ' + y(p[k])).join(' ')
-  return (
-    <section id="scope" className="powerScope" aria-label="Modeled power and blade speed">
-      <div className="row scopeHead">
-        <h2>Input power</h2>
-        <span id="traceMode">{paused ? 'Paused' : 'Live'}</span>
-        <div className="measure">
-          <span id="reading">{d.watts} W</span>
-          <span className="limitKey">Limit {d.limit} W</span>
-        </div>
-      </div>
-      <div className="chart">
-        <div className="waxis">
-          <span>1 kW</span>
-          <span>500</span>
-          <span>0 W</span>
-        </div>
-        <svg
-          viewBox="0 0 504 110"
-          preserveAspectRatio="none"
-          role="img"
-          aria-label="Ten seconds of input power and ramp limit"
-        >
-          <defs>
-            <linearGradient id="area" x2="0" y2="1">
-              <stop stopColor="#d9e6f8" stopOpacity=".16" />
-              <stop offset="1" stopColor="#d9e6f8" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          {Array.from({ length: 11 }, (_, i) => (
-            <path key={i} d={`M${i * 50} 5v100`} stroke="#2c2d2f" />
-          ))}
-          {[5, 30, 55, 80, 105].map((v) => (
-            <path key={v} d={`M0 ${v}h500`} stroke="#363738" />
-          ))}
-          <path d={trace('watts') + `L500 105H${x(d.history[0].t)}Z`} fill="url(#area)" />
-          <path
-            d={trace('watts')}
-            stroke="var(--frost)"
-            strokeWidth="2.2"
-            fill="none"
-            vectorEffect="non-scaling-stroke"
-          />
-          <path
-            d={trace('limit')}
-            stroke="var(--input)"
-            strokeDasharray="5 4"
-            fill="none"
-            strokeWidth="1.6"
-            vectorEffect="non-scaling-stroke"
-          />
-          <circle cx="500" cy={y(d.watts)} r="3" fill="var(--frost)" />
-        </svg>
-        <div className="axis">
-          <span>−10 s</span>
-          <span>−5 s</span>
-          <span>Now</span>
-        </div>
-      </div>
-      <BatchMeter />
-      <div className="meters">
-        {[
-          ['AC current', d.amps.toFixed(2) + ' A'],
-          ['At ' + pf + ' PF', Math.round(d.va) + ' VA'],
-          ['Of 3.5 kVA', capacityPercent(d.watts).toFixed(1) + '%'],
-          ['Blade speed', d.rpm + ' rpm'],
-          ['Torque', d.torque ? d.torque.toFixed(2) + ' Nm' : '—'],
-        ].map(([k, v]) => (
-          <div key={k}>
-            {k}
-            <b>{v}</b>
-          </div>
-        ))}
-      </div>
-    </section>
   )
 }

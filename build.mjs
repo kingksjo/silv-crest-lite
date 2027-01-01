@@ -14,7 +14,10 @@ async function bundle() {
     legalComments: 'inline',
   })
   const font = readFileSync('src/fonts/geist.woff2').toString('base64')
-  const stylesheet = read('src/style.css').replace('GEIST_WOFF2', font) + read('src/systems.css')
+  const stylesheet =
+    read('src/style.css').replace('GEIST_WOFF2', font) +
+    read('src/systems.css') +
+    read('src/monitor.css')
   const license = [
     'src/fonts/OFL.txt',
     ...['react', 'react-dom', 'scheduler', 'motion', 'framer-motion', 'motion-dom', 'motion-utils'].map(

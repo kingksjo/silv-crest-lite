@@ -13,7 +13,11 @@ export function Logo() {
     </svg>
   )
 }
-export function Selector({ choose }: { choose: (s: System) => void }) {
+export const motors = [
+  'data:image/webp;base64,ARMATURE_RENDER',
+  'data:image/webp;base64,BRUSHLESS_RENDER',
+]
+export function Selector({ choose, live }: { choose: (s: System) => void; live: () => void }) {
   const [compare, setCompare] = useState(false)
   return (
     <div className="chooser">
@@ -52,14 +56,7 @@ export function Selector({ choose }: { choose: (s: System) => void }) {
                 <span className="plate">
                   0{i + 1} &nbsp; / &nbsp; {i ? 'Proposed' : 'Reference'}
                 </span>
-                <img
-                  alt=""
-                  src={
-                    i
-                      ? 'data:image/webp;base64,BRUSHLESS_RENDER'
-                      : 'data:image/webp;base64,ARMATURE_RENDER'
-                  }
-                />
+                <img alt="" src={motors[i]} />
                 <span className="datum" aria-hidden="true">
                   +
                 </span>
@@ -84,6 +81,12 @@ export function Selector({ choose }: { choose: (s: System) => void }) {
             </motion.button>
           ))}
         </div>
+        <button className="launchPair" id="compareLive" onClick={live}>
+          <Icon name="chart" />
+          <strong>Compare live</strong>
+          <span>Run both systems under the same load</span>
+          <Icon name="arrow" />
+        </button>
         <p className="footnote">
           <Icon name="info" />
           Both circuits are illustrative. The original wiring and proposed performance are unverified.

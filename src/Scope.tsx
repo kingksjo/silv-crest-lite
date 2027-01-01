@@ -113,9 +113,8 @@ export function Scope() {
     sim.inspect(sim.getFrame().clock - span + (span * (event.clientX - r.left - 3)) / (r.width - 6))
   }
   return (
-    <section id="scope" aria-label="Voltage across the motor branch">
+    <section className="voltageScope" aria-label="Voltage across the motor branch">
       <div className="row scopeHead">
-        <h2>Voltage trace</h2>
         <span id="traceMode">{frame.probe !== null ? 'Probe' : paused ? 'Paused' : 'Live'}</span>
         <button
           id="rms"

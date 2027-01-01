@@ -1,3 +1,4 @@
+import { MonitoringGuide } from './Compare'
 import { useSimulation } from './hooks'
 import { useRef, useLayoutEffect } from 'react'
 import { Icon } from './Icons'
@@ -55,6 +56,13 @@ export function Guide({ page, close }: { page: GuidePage; close: () => void }) {
           right arrow to advance one step. The supply switch is independent of playback.
         </p>
 
+        <h3>Graph controls</h3>
+        <p>
+          Choose Power demand, Waveform or Energy. The expand button opens a larger instrument. Compare
+          opens an independent test with both drives. In the existing system choose Waveform, then Motor
+          volts to inspect the diode.
+        </p>
+        <MonitoringGuide />
         {drive ? (
           <>
             <h3>Proposed replacement head</h3>
@@ -68,9 +76,9 @@ export function Guide({ page, close }: { page: GuidePage; close: () => void }) {
             <p>
               Select Yam and Inverter. Stop, then start to see the two-second ramp to 800 W. Switch to
               Heavy duty for a 1,000 W budget or Eco for 400 W. The simulated blade speed falls if the
-              budget cannot meet the requested load. The dashed trace marks the ramp limit. The timer and
-              Wh counter accumulate motor run time and modeled input energy across starts. Reset clears
-              both and replays startup. One step advances 0.1 seconds.
+              budget cannot meet the requested load. The dashed trace marks the ramp limit. The timer
+              shows elapsed simulated time. The Wh counter accumulates input energy across starts. Reset
+              clears both and replays startup. One step advances 0.1 seconds.
             </p>
             <p>
               Assumed demands are 95 W empty, 300 W for vegetables, 550 W for meat, 850 W for yam and
@@ -130,13 +138,14 @@ export function Guide({ page, close }: { page: GuidePage; close: () => void }) {
               together on High. The shaft continues turning the same way.
             </p>
             <p>
-              The two traces scroll together over a 40 ms window. During playback, earlier samples scroll
-              off the display after switching. With playback paused, switching updates both cycles
-              immediately. Probing redraws both cycles with the current settings and starts a fresh trace
-              when you resume. Both use the same vertical scale. Press Space or select Pause to hold the
-              display or drag to inspect the phase under the pointer using the current switch settings.
-              Press Play to resume. Step advances by 30°. At 1× playback a 20 ms cycle takes 1.6 seconds.
-              Playback rate changes only the presentation clock.{' '}
+              Under Waveform, choose Motor volts. The voltage traces scroll together over a 40 ms window.
+              During playback, earlier samples scroll off the display after switching. With playback
+              paused, switching updates both cycles immediately. Probing redraws both cycles with the
+              current settings and starts a fresh trace when you resume. Both use the same vertical
+              scale. Press Space or select Pause to hold the display or drag to inspect the phase under
+              the pointer using the current switch settings. Press Play to resume. Step advances by 30°.
+              At 1× playback a 20 ms cycle takes 1.6 seconds. Playback rate changes only the presentation
+              clock.{' '}
             </p>
             <h3>Reading the voltages</h3>
             <p>

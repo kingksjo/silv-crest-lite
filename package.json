@@ -8,7 +8,7 @@
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && node build.mjs",
     "test": "node --experimental-strip-types --test test/*.test.ts",
-    "test:ui": "node verify.cjs && node verify-optimized.cjs"
+    "test:ui": "node verify.cjs && node verify-optimized.cjs && node verify-comparison.cjs"
   },
   "dependencies": {
     "motion": "^12.43.0",

@@ -1,5 +1,5 @@
 import { Selector, type System } from './Selector'
-import { PowerScope, DriveStatus, DriveNote } from './DrivePanel'
+import { DriveStatus, DriveNote } from './DrivePanel'
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MotionConfig, motion } from 'motion/react'
@@ -8,7 +8,9 @@ import { SimulationContext, useClock, useSettings, useSimulation, useFrame, useM
 import { Board } from './Board'
 import { Header, Registry, Controls } from './Controls'
 import { Guide, type GuidePage } from './Guide'
-import { Scope } from './Scope'
+import { Instrument } from './Instrument'
+import { Session } from './session'
+import { Compare } from './Compare'
 import { partInfo, note, visible, type PartId, type View } from './parts'
 import { Icon } from './Icons'
 
@@ -58,7 +60,7 @@ function Inspector({ id }: { id: PartId }) {
     </article>
   )
 }
-function Workbench({ back }: { back: () => void }) {
+function Workbench({ back, compare }: { back: () => void; compare: () => void }) {
   const sim = useSimulation(),
     { paused } = useSettings()
   const optimized = !!sim.drive,
@@ -152,13 +154,11 @@ function Workbench({ back }: { back: () => void }) {
           />
           <div className="instruments">
             <Inspector id={selected} />
-            {optimized ? <PowerScope /> : <Scope key={revision} />}
+            <Instrument compare={compare} />
           </div>
           <footer>
             <span>
-              {optimized
-                ? 'Concept model · Estimated values'
-                : 'Illustrative model · Internal wiring unverified'}
+              {optimized ? 'Concept model · Estimated values' : 'Illustrative wiring · Estimated loads'}
             </span>
             <button id="more" onClick={() => guide('guide')}>
               How it works <Icon name="next" />
@@ -186,6 +186,12 @@ function Workbench({ back }: { back: () => void }) {
 
 function Application() {
   const [system, setSystem] = useState<System | null>(null)
+  const [session] = useState(() => new Session(matchMedia('(prefers-reduced-motion: reduce)').matches))
+  const [pair, showPair] = useState(false)
+  function compare() {
+    showPair(true)
+    window.scrollTo(0, 0)
+  }
   const [machines] = useState(() => {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
     return { existing: new Simulator(reduced), optimized: new Simulator(reduced, true) }
@@ -194,10 +200,20 @@ function Application() {
     setSystem(next)
     window.scrollTo(0, 0)
   }
-  if (!system) return <Selector choose={choose} />
+  if (pair)
+    return (
+      <Compare
+        session={session}
+        back={() => {
+          showPair(false)
+          window.scrollTo(0, 0)
+        }}
+      />
+    )
+  if (!system) return <Selector choose={choose} live={compare} />
   return (
     <SimulationContext.Provider value={machines[system]}>
-      <Workbench key={system} back={() => choose(null)} />
+      <Workbench compare={compare} key={system} back={() => choose(null)} />
     </SimulationContext.Provider>
   )
 }
