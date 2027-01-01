@@ -3,7 +3,7 @@ import bpy as b, math, os, sys
 from mathutils import Vector
 from pathlib import Path
 root=Path(__file__).resolve().parent.parent
-out=root.parent/'scratch'
+out=root/'generated'
 args=sys.argv[sys.argv.index('--')+1:]
 shot=args[0] if args else 'hero'
 preview='test' in args

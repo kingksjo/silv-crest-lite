@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Silver Crest 8 L · Project library</title>
+<style>
+@font-face{font-family:Geist;src:url('src/fonts/geist.woff2') format('woff2');font-display:swap}
+*{box-sizing:border-box}body{background:#111213;color:#f1f5fa;font:15px/1.55 Geist,Arial,sans-serif;margin:0}
+main{width:min(1200px,92%);margin:auto}header,nav,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,footer{padding:22px 0;justify-content:space-between}header,section{border-bottom:1px solid #333638}
+.brand{display:flex;align-items:center;gap:12px;font-weight:600;font-size:18px;letter-spacing:-.4px}
+small,footer,p{color:#abb1ba}small{font-size:13px}a{color:inherit;text-decoration:none}
+a:hover{color:#c1dcf6}a:focus-visible{outline:2px solid #a6d7ff;outline-offset:5px}
+section{padding:36px 0}.hero{display:grid;grid-template-columns:4fr 5fr;gap:5%;align-items:center}
+h1,h2,p{margin:0}h1{font-size:clamp(36px,4.8vw,66px);font-weight:550;letter-spacing:-.055em;line-height:1.05;margin:12px 0 16px}
+h2{font-weight:520;letter-spacing:-.035em;font-size:25px;margin-bottom:18px}
+p{max-width:45ch}nav{margin-top:24px;gap:10px}nav a{padding:11px 17px;border-radius:8px;border:1px solid #46484b;font-weight:550;font-size:14px}
+.primary{color:#101114;background:#eff5fb;border-color:#eff5fb}.primary:hover{background:#d6e6f5;color:black}
+img{display:block;width:100%;height:auto;border-radius:12px;background:#222426}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.cards img{aspect-ratio:1.58;object-fit:cover;margin-bottom:12px;border:1px solid #343638}
+.cards a:hover img{border-color:#d4e5f7}.list{display:grid;grid-template-columns:1fr 1fr;gap:12px 28px}
+.list a{display:flex;gap:12px;justify-content:space-between;align-items:center;background:#1d1e20;padding:14px 18px;border-radius:8px}
+details{border-top:1px solid #333638;margin-top:24px;padding-top:22px}summary{cursor:pointer}
+details nav{margin-top:10px}details strong{display:block;margin-top:18px;font-weight:500}
+footer{font-size:13px}footer a{text-decoration:underline}
+@media(max-width:800px){.hero,.list{grid-template-columns:1fr;gap:16px}.hero img{max-height:390px;object-fit:contain}.cards{grid-template-columns:1fr 1fr}section{padding:24px 0}nav a{padding:10px 12px}}
+@media(max-width:540px){.cards{grid-template-columns:1fr}.list a{font-size:14px}h1{font-size:40px}header{gap:6px}}
+</style>
+</head>
+<body><main>
+<header><div class="brand"><svg width="30" height="30" viewBox="-24 -24 48 48" fill="currentColor" aria-hidden="true"><path id="blade" d="M-5-6Q-6-18 11-21Q4-15 6-6Z"/><use href="#blade" transform="rotate(90)"/><use href="#blade" transform="rotate(180)"/><use href="#blade" transform="rotate(270)"/><circle r="4"/></svg> Silver Crest</div><small>8 L food processor &nbsp; / &nbsp; Offline library</small></header>
+<section class="hero"><div>
+<small>Existing and proposed drives</small>
+<h1>Processor simulator</h1>
+<p>Explore the circuits, run a shared load test or inspect both drive assemblies in 3D. Everything runs locally in your browser.</p>
+<nav><a class="primary" href="silver-crest.html">Open simulator ↗</a><a href="silver-crest.html#3d">3D studio ↗</a></nav>
+</div><a href="renders/hero.png"><img src="renders/hero.png" alt="Existing steel processor beside the proposed cutaway. Open full size."></a></section>
+<section><h2>Finished renders</h2><div class="cards">
+<a href="renders/hero.png"><img src="renders/hero.png" alt="">Exterior and proposed head ↗</a>
+<a href="renders/cutaway.png"><img src="renders/cutaway.png" alt="">Both assemblies in section ↗</a>
+<a href="renders/motor.png"><img src="renders/motor.png" alt="">Brushed and brushless drives ↗</a>
+</div></section>
+<section><h2>Engineering files</h2><div class="list">
+<a href="engineering/SC8-schematic.pdf">Electrical schematic <small>PDF · 4 sheets</small></a>
+<a href="engineering/SC8-terminals.csv">Terminal connections <small>CSV</small></a>
+<a href="ENGINEERING.md">Engineering assumptions <small>MD</small></a>
+<a href="STUDIO.md">3D model guide <small>MD</small></a>
+</div>
+<details><summary>Editable scenes and 3D models</summary>
+<strong>Blender scenes</strong><nav><a href="models/Blender/hero.blend" download>Product pair</a><a href="models/Blender/cutaway.blend" download>Cutaways</a><a href="models/Blender/motor.blend" download>Drives</a></nav>
+<strong>Existing · GLB</strong><nav><a href="models/GLB/Existing/Exterior.glb" download>Exterior</a><a href="models/GLB/Existing/Cutaway.glb" download>Cutaway</a><a href="models/GLB/Existing/Motor.glb" download>Motor</a><a href="models/GLB/Existing/Blades.glb" download>Blades</a><a href="models/GLB/Existing/Exploded.glb" download>Exploded</a></nav>
+<strong>Optimized · GLB</strong><nav><a href="models/GLB/Optimized/Exterior.glb" download>Exterior</a><a href="models/GLB/Optimized/Cutaway.glb" download>Cutaway</a><a href="models/GLB/Optimized/Motor.glb" download>Motor</a><a href="models/GLB/Optimized/Blades.glb" download>Blades</a><a href="models/GLB/Optimized/Exploded.glb" download>Exploded</a></nav>
+
+</details>
+</section>
+<section><h2>Simulator previews</h2><div class="cards">
+<a href="previews/schematic-preview.png"><img src="previews/schematic-preview.png" alt="">Existing circuit</a>
+<a href="previews/optimized-preview.png"><img src="previews/optimized-preview.png" alt="">Proposed circuit</a>
+<a href="previews/comparison-preview.png"><img src="previews/comparison-preview.png" alt="">Synchronized comparison</a>
+<a href="previews/studio-preview.png"><img src="previews/studio-preview.png" alt="">3D studio</a>
+<a href="previews/views/blades-dense-yam.png"><img src="previews/views/blades-dense-yam.png" alt="">Dense yam test</a>
+<a href="previews/views/exploded.png"><img src="previews/views/exploded.png" alt="">Exploded assembly</a>
+</div></section>
+<footer><span>Concept study · Reconstructed internals and simulated readings</span><a href="README.md">Project guide</a></footer>
+</main></body></html>

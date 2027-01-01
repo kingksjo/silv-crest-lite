@@ -2,6 +2,36 @@
 
 Open `silver-crest.html` in a modern browser. The React application, drawings, icons, typeface and licenses are embedded in this file. The simulator works offline.
 
+**Quick start** — Extract the ZIP, then double-click [silver-crest.html](silver-crest.html). Open [the asset library](index.html) to browse the completed renders and schematics. The library uses relative links, so keep its folders together.
+
+The simulator runs directly from disk without a server, npm installation or Blender. The 3D workspace uses WebGL 2. A browser with hardware acceleration gives the smoothest motion. On slower computers, select one machine at a time. The [finished renders](renders/) are available on any device with a PNG viewer.
+
+## Project map
+
+| Location | Contents |
+| --- | --- |
+| [silver-crest.html](silver-crest.html) | Self-contained production app including fonts, interface artwork, simulation and 3D geometry |
+| [index.html](index.html) | Offline project library with application shortcuts |
+| [engineering](engineering/) | Four-sheet electrical PDF and terminal table |
+| [renders](renders/) and [previews](previews/) | Finished Blender images, interface screenshots and demonstration views |
+| [models/Blender](models/Blender/) and [models/GLB](models/GLB/) | Three editable scenes and five ready-to-import poses per system |
+| [references](references/README.md) | Original uploads, extracted photos and detail views |
+| [archive](archive/README.md) | Seven previous simulator versions, unique previews and the preliminary engineering review |
+| [src](src/), [test](test/) and [art](art/) | Application source, tests, fonts, licenses, finished WebP artwork and optional creation scripts |
+
+## Local Git setup
+
+The ZIP contains a clean project snapshot, a dependency lockfile, binary file rules and ignore rules. No local Git configuration, remotes, account information or dependency folders are required. To start fresh, open a terminal in the extracted project root.
+
+```sh
+git init -b main
+git add .
+git status --short
+git commit -m "Import Silver Crest 8 L simulator and project assets"
+```
+
+The original uploads and historical prototypes are included in this snapshot. Review them before publishing to a public repository. The oldest HTML version includes photographs. All individual assets fit in ordinary Git without Git LFS.
+
 ## Choose a system
 
 The opening screen offers the reconstructed two-speed processor and a proposed detachable AC replacement head for the same 8 L bowl. Use the arrow next to the Silver Crest name to return. The workbenches keep independent states until reload. Only the open workbench advances. Reset affects the current system.
@@ -45,8 +75,8 @@ Both machines use the same assumed blade inertia, drag and food torque. The cont
 
 Open **Optimized system → Schematic**. Select a component to inspect its logical terminals, then choose a terminal to follow the named net to another component. Use the zoom controls and scroll to inspect small details. Close the drawing to resume the workbench. Print all four sheets or download the terminal list directly from this view.
 
-- [SC8-schematic.pdf](SC8-schematic.pdf) includes AC input, DC link, bridge and control sheets for review.
-- [SC8-terminals.csv](SC8-terminals.csv) lists 204 logical terminals across 52 component and module references.
+- [SC8-schematic.pdf](engineering/SC8-schematic.pdf) includes AC input, DC link, bridge and control sheets for review.
+- [SC8-terminals.csv](engineering/SC8-terminals.csv) lists 204 logical terminals across 52 component and module references.
 - [ENGINEERING.md](ENGINEERING.md) explains preliminary sizing assumptions, open safety questions, limitations and the mechanical energy balance.
 
 The proposed circuit requires component selection, module design, insulation engineering and physical validation before any build. The drawings include hazardous mains and retained DC energy.

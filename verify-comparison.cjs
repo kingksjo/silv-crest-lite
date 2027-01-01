@@ -30,7 +30,7 @@ const { readFileSync } = require('node:fs')
     await page.mouse.move(3, 3)
     const paused = await time()
     check.equal((await power())[1], '800W')
-    await page.screenshot({ path: 'comparison-preview.png' })
+    await page.screenshot({ path: 'previews/comparison-preview.png' })
     const graphs = [await chart()]
     await tab(1)
     graphs.push(await chart())
