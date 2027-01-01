@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Silver Crest 8 L — Interactive motor circuit</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header>
+ <div class="brand"><svg viewBox="-24 -24 48 48" class="logo" aria-hidden="true"><defs><path id="fin" d="M-5 -6Q-6 -18 11 -21Q4 -15 6 -6Z"/></defs><use href="#fin"/><use href="#fin" transform="rotate(90)"/><use href="#fin" transform="rotate(180)"/><use href="#fin" transform="rotate(270)"/><circle r="4"/></svg>
+ <h1>Silver Crest<span>8 L food processor</span></h1></div>
+ <div class="actions"><button id="notes" data-icon="book">Model guide</button><button class="iconButton" id="reset" aria-label="Reset demonstration" title="Reset demonstration" data-icon="reset"></button></div>
+</header>
+<main>
+<aside>
+ <div class="asideHead"><h2>Components</h2><span id="count"></span></div>
+ <nav id="inventory" aria-label="Component key"></nav>
+ <div class="evidenceKey"><i></i> Assumed internal part</div>
+</aside>
+<section id="bench" aria-label="Food processor circuit">
+ <div class="command">
+  <button id="power" role="switch" aria-checked="true" aria-label="AC supply"><span class="toggle"></span><span><b>AC supply</b><small>220 V · 50 Hz</small></span></button>
+  <div class="speeds" role="group" aria-label="Motor speed"><button data-speed="0">Off</button><button data-speed="1">I &nbsp; Low</button><button data-speed="2">II &nbsp; High</button></div>
+  <label class="fault" title="Simulate a circuit interruption"><span data-icon="fault"></span><span id="scenario">Normal</span><span data-icon="chevron"></span>
+  <select id="fault" aria-label="Test a circuit condition"><option value="">Normal</option><option value="S0">Lid open</option><option value="TH1">Overheat</option><option value="F1">Fuse blown</option></select></label>
+  <div class="play"><button id="pause" class="iconButton" title="Pause animation" aria-label="Pause animation"></button><button id="step" class="iconButton" title="Advance by 30 electrical degrees" aria-label="Pause and advance by 30 electrical degrees" data-icon="step"></button></div>
+ </div>
+ <div id="board">
+  <div class="boardHead"><div class="tabs" role="group" aria-label="View"><button id="circuitTab">Circuit</button><button id="detailTab">Motor detail</button></div><div class="line"><span class="live" id="live">Motor on</span><span id="topology">Illustrative model</span></div>
+  <div class="zoom"><button class="iconButton" data-icon="minus" id="minus" aria-label="Zoom out"></button><button id="scale" title="Fit diagram" aria-label="Fit diagram">100%</button><button class="iconButton" data-icon="plus" id="plus" aria-label="Zoom in"></button><button id="fit" data-icon="fit" class="iconButton" title="Fit diagram" aria-label="Fit diagram to window"></button></div></div>
+  <div id="viewport"><svg id="diagram" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Assumed two-speed universal motor circuit. Select a component to inspect it."></svg></div>
+  <div class="legend" id="wires">
+   <span><i class="sample feed"></i>Supply</span><span><i class="sample loop"></i>Motor path</span><span><i class="sample idle"></i>Inactive</span><span><i class="sample shaft"></i>Shaft</span><span><i class="sample dot"></i>Junction</span><span><i class="sample flow"></i>Current direction</span>
+   <button id="key" aria-label="Show connection and symbol legend" data-icon="info">Legend</button>
+  </div>
+  <div class="legend" id="motorKey" hidden><span><i class="sample loop"></i>Positive brush</span><span><i class="sample feed"></i>Negative brush</span><span><i class="sample shaft"></i>Mechanical link</span><span id="torque"></span><button id="motorGuide" data-icon="info">Guide</button></div>
+ </div>
+ <div class="instruments">
+  <article id="detail" aria-live="polite">
+   <div class="row"><span id="symbol"></span><div><div class="eyebrow" id="ref"></div><h2 id="name"></h2></div><span id="status"></span></div>
+   <p id="explain"></p><div class="now" id="now"></div>
+  </article>
+  <section id="scope" aria-label="Voltage across the motor branch">
+   <div class="row"><h2>Voltage trace</h2><div class="traceKey"><span>Input</span><span>Motor</span></div></div>
+   <div class="graph" title="Drag to pause and examine the voltage at any point in the cycle">
+    <svg id="plot" viewBox="0 0 500 100" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M1 8H499M1 92H499M125 4V96M250 4V96M375 4V96" stroke="#34404b" stroke-width="1" stroke-dasharray="3 4" fill="none"/>
+    <path d="M1 50H499" stroke="#45515c"/>
+    <path id="waveIn" fill="none" stroke="var(--aqua)" stroke-width="2.4"/>
+    <path id="waveOut" fill="none" stroke="var(--gold)" stroke-width="3.5" stroke-dasharray="8 4"/>
+    <g id="cursor"><path d="M0 1V99" stroke="#becbd5" stroke-width="1.2"/><circle id="inDot" r="4" fill="var(--aqua)"/><circle id="outDot" r="5" fill="var(--gold)" stroke="#161c21" stroke-width="1.5"/></g></svg>
+    <input id="phase" aria-label="Pause and scrub through one AC cycle in degrees" type="range" min="0" max="360" step="1">
+   </div>
+   <div class="axis"><span>0 ms</span><span>5</span><span>10</span><span>15</span><span>20 ms</span></div>
+   <div class="measure"><span id="angle"></span><span id="reading"></span><span id="direction"></span></div>
+  </section>
+ </div>
+ <footer><span>Illustrative model · Drag the voltage trace to pause and inspect one AC cycle.</span><button id="more">How it works <span data-icon="next"></span></button></footer>
+</section>
+</main>
+<button id="mobilePart" aria-label="Dismiss component description" hidden></button>
+<dialog id="guide"><div class="modalTop"><h2>Reading the circuit</h2><button id="close" data-icon="close" class="iconButton" aria-label="Close guide"></button></div>
+<div class="copy">
+<h3>What the photos establish</h3>
+<p>The appliance has two handle buttons, a power cord, a removable motor head, a toothed coupling and a four-blade spindle. The carton specifies 8 L and two speeds. The label shows 220 V AC, 50 Hz and the double-square Class II symbol. The printed 8,500 W is unverified.</p>
+<h3>What this model assumes</h3>
+<p>This is a teaching circuit for one possible brushed universal motor. The photos do not show the wiring. The actual unit could use different windings, electronic control or other protection. An outlined diamond in the register marks an assumed part. References are local to this drawing.</p>
+<h3>Follow one AC cycle</h3>
+<p>Choose Low for half-wave drive through D1 or High for a direct path through S2. The two modeled contacts are mutually exclusive. Selecting a speed holds that button until you change it. The motor has a series field, so both armature and field currents reverse together on High. The shaft continues turning the same way.</p>
+<p>Drag the trace to pause at a phase. Step advances by 30°. A 20 ms cycle takes four seconds in the demo. The displayed volts are instantaneous, so a 220 V RMS sine wave reaches 311 V at its peak. The trace shows ideal supply and applied voltage across the complete motor branch. Moving dots show conventional current in a simplified resistive approximation. Motor inductance, back EMF, capacitive current and transients are omitted. Coasting and rotation speed are illustrative.</p>
+<h3>Motor detail</h3>
+<p>The end view looks down the motor shaft. Colored brush faces and commutator bars alternate polarity as the current reverses. The pole letters show the reversal of the stator field. The contact patches move between bars as the rotor turns. A separate side view shows the shaft, a representative bearing, the coupling and the blade stack. These are simplified views of a possible motor, with illustrative dimensions and bar count.</p>
+<h3>Test a break</h3>
+<p>Lid open, Overheat and Fuse blown open individual series elements. These devices are hypothetical. Selecting Normal clears the test and releases the buttons. A real blown fuse cannot reset itself. Restoring the supply also starts in Off here. The appliance’s actual restart behavior is unknown.</p>
+<h3 id="legendTitle">Connection and symbol legend</h3>
+<div id="legendList"></div>
+<h3>Drawing boundary</h3>
+<p>V1 represents the external source only. L and N label the conductors for this example. No protective earth is drawn because of the Class II marking. The drawing makes no claim about actual polarity or insulation integrity. Off does not isolate a plugged-in appliance.</p>
+<p class="warning">This is a functional illustration. Never use it as wiring, safety or repair documentation.</p>
+</div></dialog>
+<script>/*APP*/</script>
+</body>
+</html>
