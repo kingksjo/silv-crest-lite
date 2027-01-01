@@ -1,8 +1,9 @@
+import { useEffect, useState } from 'react'
 import { loads, type Load } from './controller'
 import { Logo } from './Selector'
 import { DriveControls } from './DrivePanel'
 import { motion } from 'motion/react'
-import { useSettings, useSimulation } from './hooks'
+import { useMedia, useSettings, useSimulation } from './hooks'
 import { Icon } from './Icons'
 import type { Fault } from './circuit'
 import type { PlaybackRate } from './simulation'
@@ -89,6 +90,27 @@ export function Registry({
 }) {
   const { fault } = useSettings()
   const { drive } = useSimulation()
+  const compact = useMedia('(max-width:900px)')
+  const list = drive ? upgradedGroups : groups
+  const [closed, setClosed] = useState<Record<string, boolean>>({})
+
+  useEffect(() => {
+    const activeIds = new Set<string>([ui.selected])
+    if (fault === 'JAM') activeIds.add('B1')
+    else if (fault) activeIds.add(fault)
+    setClosed((prev) => {
+      let changed = false
+      const next = { ...prev }
+      for (const [groupName, ids] of list) {
+        if (prev[groupName] && ids.some((id) => activeIds.has(id))) {
+          next[groupName] = false
+          changed = true
+        }
+      }
+      return changed ? next : prev
+    })
+  }, [ui.selected, fault, list])
+
   const label = folded ? 'Expand components' : 'Collapse components'
   return (
     <aside>
@@ -107,35 +129,55 @@ export function Registry({
         </button>
       </div>
       <nav id="inventory" aria-label="Component key">
-        {(drive ? upgradedGroups : groups).map(([label, ids]) => (
-          <section key={label}>
-            <h3>{label}</h3>
-            {ids.map((id) => {
-              const [name, basis] = partInfo(id, !!drive)
-              return (
-                <button
-                  key={id}
-                  id={'item-' + id}
-                  data-id={id}
-                  title={name + ' · ' + basis}
-                  aria-label={name + ', ' + id + ', ' + basis}
-                  aria-pressed={ui.selected === id}
-                  className={[
-                    id === fault || (fault === 'JAM' && id === 'B1') ? 'tripped' : '',
-                    ui.hovered === id ? 'hovered' : '',
-                  ].join(' ')}
-                  onClick={() => ui.onSelect(id)}
-                  onPointerEnter={() => ui.onHover(id)}
-                  onPointerLeave={() => ui.onHover(null)}
-                >
-                  <Icon name={id} />
-                  <span>{compactNames[id] || name}</span>
-                  <code>{id}</code>
-                </button>
-              )
-            })}
-          </section>
-        ))}
+        {list.map(([groupLabel, ids]) => {
+          const isClosed = !folded && !compact && !!closed[groupLabel]
+          return (
+            <details key={groupLabel} open={!isClosed} className={isClosed ? 'groupClosed' : ''}>
+              <summary
+                className="groupToggle"
+                onClick={(e) => {
+                  e.preventDefault()
+                  setClosed((prev) => ({ ...prev, [groupLabel]: !prev[groupLabel] }))
+                }}
+              >
+                <span>{groupLabel}</span>
+                <span className="groupMeta">
+                  {isClosed && <span className="groupCount">{ids.length}</span>}
+                  <Icon name="chevron" />
+                </span>
+              </summary>
+              <div className="groupItems">
+                {ids.map((id) => {
+                  const [name, basis] = partInfo(id, !!drive)
+                  return (
+                    <button
+                      key={id}
+                      id={'item-' + id}
+                      data-id={id}
+                      title={name + ' · ' + basis}
+                      aria-label={name + ', ' + id + ', ' + basis}
+                      aria-pressed={ui.selected === id}
+                      className={[
+                        'partItem',
+                        id === fault || (fault === 'JAM' && id === 'B1') ? 'tripped' : '',
+                        ui.hovered === id ? 'hovered' : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
+                      onClick={() => ui.onSelect(id)}
+                      onPointerEnter={() => ui.onHover(id)}
+                      onPointerLeave={() => ui.onHover(null)}
+                    >
+                      <Icon name={id} />
+                      <span>{compactNames[id] || name}</span>
+                      <code>{id}</code>
+                    </button>
+                  )
+                })}
+              </div>
+            </details>
+          )
+        })}
       </nav>
     </aside>
   )

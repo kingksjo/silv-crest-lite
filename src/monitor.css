@@ -1062,16 +1062,17 @@ time {
   }
 }
 #showSheets {
-  border: 1px solid #393b3f;
-  background: #1e1f21;
-  font-weight: 500;
-  padding: 8px 11px;
+  font-weight: 480;
+  padding: 8px 10px;
   gap: 7px;
+  color: #bcbec0;
+}
+#showSheets:hover {
   color: var(--frost);
 }
 #showSheets .ico {
-  width: 16px;
-  height: 16px;
+  width: 17px;
+  height: 17px;
 }
 @media (max-width: 1170px) {
   .optimized #notes span {

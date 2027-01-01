@@ -9,6 +9,29 @@
   padding: 0 3.4vw;
   background: transparent;
 }
+.homeLink {
+  text-decoration: none;
+  color: inherit;
+  padding: 4px 8px 4px 0;
+  border-radius: 6px;
+  transition: color 0.15s;
+}
+.homeLink .ico {
+  transform: rotate(180deg);
+  width: 16px;
+  color: var(--muted);
+  transition:
+    color 0.15s,
+    transform 0.15s;
+}
+.homeLink:hover .ico {
+  color: var(--frost);
+  transform: rotate(180deg) translateX(2px);
+}
+.homeLink:focus-visible {
+  outline: 2px solid var(--input);
+  outline-offset: 2px;
+}
 .compare {
   font-size: 13px;
   border: 1px solid #3b3c3e;

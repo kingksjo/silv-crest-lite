@@ -30,12 +30,13 @@ export function Selector({
   return (
     <div className="chooser">
       <header>
-        <div className="brand">
+        <a className="brand homeLink" href="index.html" title="Back to landing page" aria-label="Back to landing page">
+          <Icon name="arrow" />
           <Logo />
           <h1>
             Silver Crest<span>8 L food processor</span>
           </h1>
-        </div>
+        </a>
         <button className="compare" onClick={() => setCompare(true)}>
           <Icon name="chart" />
           Compare energy
