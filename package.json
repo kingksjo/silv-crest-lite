@@ -1,0 +1,27 @@
+{
+  "name": "silver-crest-workbench",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node build.mjs --dev",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && node build.mjs",
+    "test": "node --experimental-strip-types --test test/*.test.ts",
+    "test:ui": "node verify.cjs"
+  },
+  "dependencies": {
+    "motion": "^12.43.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.27.7",
+    "playwright": "1.58",
+    "prettier": "^3.10.3",
+    "typescript": "5.9"
+  }
+}
