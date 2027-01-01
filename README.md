@@ -10,10 +10,10 @@ The simulator runs directly from disk without a server, npm installation or Blen
 
 | Location | Contents |
 | --- | --- |
-| [index.html](index.html) | Landing page with renders, engineering links, previews and simulator shortcuts |
+| [index.html](index.html) | Landing page with renders photo viewer, engineering files and simulator shortcuts |
 | [silver-crest.html](silver-crest.html) | Self-contained production app including fonts, interface artwork, simulation and 3D geometry |
 | [engineering](engineering/) | Four-sheet electrical PDF and terminal table |
-| [renders](renders/) and [previews](previews/) | WebP Blender renders and simulator interface previews |
+| [renders](renders/) | WebP Blender renders showcased in the landing-page photo viewer |
 | [src](src/), [test](test/) and [art](art/) | Application source, tests, fonts, licenses, embedded WebP artwork and optional Blender/GLB export scripts |
 
 ## Choose a system

@@ -4,59 +4,1907 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Silver Crest 8 L · Project library</title>
+<meta name="description" content="Silver Crest 8 L food processor electrical, thermal, and 3D drive simulator comparing the existing brushed universal motor with a proposed 4:1 brushless head.">
+<title>Silver Crest 8 L · Processor Simulator</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141719'/%3E%3Cpath fill='white' d='M14 14Q7 8 15 3L17 14Q25 7 29 15L18 17Q25 25 17 29L15 18Q7 25 3 17Z'/%3E%3C/svg%3E">
 <style>
-@font-face{font-family:Geist;src:url('src/fonts/geist.woff2') format('woff2');font-display:swap}
-*{box-sizing:border-box}body{background:#111213;color:#f1f5fa;font:15px/1.55 Geist,Arial,sans-serif;margin:0}
-main{width:min(1200px,92%);margin:auto}header,nav,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-header,footer{padding:22px 0;justify-content:space-between}header,section{border-bottom:1px solid #333638}
-.brand{display:flex;align-items:center;gap:12px;font-weight:600;font-size:18px;letter-spacing:-.4px}
-small,footer,p{color:#abb1ba}small{font-size:13px}a{color:inherit;text-decoration:none}
-a:hover{color:#c1dcf6}a:focus-visible{outline:2px solid #a6d7ff;outline-offset:5px}
-section{padding:36px 0}.hero{display:grid;grid-template-columns:4fr 5fr;gap:5%;align-items:center}
-h1,h2,p{margin:0}h1{font-size:clamp(36px,4.8vw,66px);font-weight:550;letter-spacing:-.055em;line-height:1.05;margin:12px 0 16px}
-h2{font-weight:520;letter-spacing:-.035em;font-size:25px;margin-bottom:18px}
-p{max-width:45ch}nav{margin-top:24px;gap:10px}nav a{padding:11px 17px;border-radius:8px;border:1px solid #46484b;font-weight:550;font-size:14px}
-.primary{color:#101114;background:#eff5fb;border-color:#eff5fb}.primary:hover{background:#d6e6f5;color:black}
-img{display:block;width:100%;height:auto;border-radius:12px;background:#222426}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
-.cards img{aspect-ratio:1.58;object-fit:cover;margin-bottom:12px;border:1px solid #343638}
-.cards a:hover img{border-color:#d4e5f7}.list{display:grid;grid-template-columns:1fr 1fr;gap:12px 28px}
-.list a{display:flex;gap:12px;justify-content:space-between;align-items:center;background:#1d1e20;padding:14px 18px;border-radius:8px}
-details{border-top:1px solid #333638;margin-top:24px;padding-top:22px}summary{cursor:pointer}
-details nav{margin-top:10px}details strong{display:block;margin-top:18px;font-weight:500}
-footer{font-size:13px}footer a{text-decoration:underline}
-@media(max-width:800px){.hero,.list{grid-template-columns:1fr;gap:16px}.hero img{max-height:390px;object-fit:contain}.cards{grid-template-columns:1fr 1fr}section{padding:24px 0}nav a{padding:10px 12px}}
-@media(max-width:540px){.cards{grid-template-columns:1fr}.list a{font-size:14px}h1{font-size:40px}header{gap:6px}}
+@font-face {
+  font-family: Geist;
+  src: url('src/fonts/geist.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --bg: #0a0b0d;
+  --surface: #121418;
+  --surface-2: #181b20;
+  --surface-hover: #1e2229;
+  --rule: rgba(255, 255, 255, 0.085);
+  --rule-strong: rgba(255, 255, 255, 0.16);
+  --edge: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --frost: #f2f5fa;
+  --text: #d4dae3;
+  --muted: #939ba8;
+  --dim: #68707d;
+  --steel: #9db4cc;
+  --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+  --sans: Geist, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse 75% 42% at 50% -6%, rgba(145, 168, 196, 0.09), transparent 68%),
+    var(--bg);
+  color: var(--text);
+  font: 15px/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+figure {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--steel);
+  outline-offset: 3px;
+}
+
+.wrap {
+  width: min(1140px, calc(100% - 48px));
+  margin: 0 auto;
+}
+
+/* Header */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(10, 11, 13, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--rule);
+}
+
+.topbar-inner {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--frost);
+  font-weight: 560;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--surface-2);
+  border: 1px solid var(--rule-strong);
+  box-shadow: var(--edge);
+  display: grid;
+  place-items: center;
+  color: var(--frost);
+  flex: none;
+}
+
+.brand-code {
+  font: 500 11px/1 var(--mono);
+  letter-spacing: 0.06em;
+  color: var(--dim);
+  padding-left: 10px;
+  border-left: 1px solid var(--rule-strong);
+}
+
+.topnav {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+}
+
+.topnav-link {
+  font-size: 13.5px;
+  color: var(--muted);
+  transition: color 0.18s var(--ease);
+}
+
+.topnav-link:hover {
+  color: var(--frost);
+}
+
+.nav-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 540;
+  color: var(--frost);
+  background: var(--surface-2);
+  border: 1px solid var(--rule-strong);
+  box-shadow: var(--edge);
+  transition: background 0.18s var(--ease), border-color 0.18s var(--ease), transform 0.18s var(--ease);
+}
+
+.nav-cta:hover {
+  background: var(--surface-hover);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+/* Hero */
+.hero {
+  padding: clamp(48px, 6.5vw, 88px) 0 40px;
+}
+
+.hero-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 32px 48px;
+  align-items: end;
+  margin-bottom: clamp(32px, 4vw, 48px);
+}
+
+.kicker {
+  font: 500 11.5px/1.4 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--steel);
+  margin: 0 0 14px;
+}
+
+h1 {
+  margin: 0;
+  color: var(--frost);
+  font-size: clamp(38px, 5.2vw, 62px);
+  font-weight: 540;
+  letter-spacing: -0.045em;
+  line-height: 1.03;
+}
+
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  justify-self: end;
+  max-width: 430px;
+}
+
+.hero-copy p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15.5px;
+  line-height: 1.62;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 540;
+  letter-spacing: -0.01em;
+  transition: background 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.btn svg {
+  transition: transform 0.22s var(--ease);
+}
+
+.btn:hover svg.arrow {
+  transform: translate(2px, -2px);
+}
+
+.btn-primary {
+  background: var(--frost);
+  color: #0a0b0d;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(242, 245, 250, 0.08);
+}
+
+.btn-primary:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5), 0 12px 28px rgba(242, 245, 250, 0.13);
+}
+
+.btn-secondary {
+  background: var(--surface-2);
+  color: var(--frost);
+  border: 1px solid var(--rule-strong);
+  box-shadow: var(--edge);
+}
+
+.btn-secondary:hover {
+  background: var(--surface-hover);
+  border-color: rgba(255, 255, 255, 0.28);
+  transform: translateY(-1px);
+}
+
+/* Hero Showcase Frame */
+.hero-plate {
+  position: relative;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  box-shadow:
+    var(--edge),
+    0 24px 64px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+.plate-trigger {
+  position: relative;
+  display: block;
+  width: 100%;
+  text-align: left;
+  overflow: hidden;
+  background: #23262b;
+}
+
+.plate-trigger img {
+  width: 100%;
+  aspect-ratio: 2048 / 1300;
+  object-fit: cover;
+  transition: transform 0.65s var(--ease), filter 0.35s var(--ease);
+}
+
+.plate-trigger:hover img {
+  transform: scale(1.018);
+}
+
+.plate-badge {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: rgba(10, 11, 13, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--frost);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: background 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.plate-trigger:hover .plate-badge {
+  background: rgba(18, 20, 24, 0.9);
+  border-color: rgba(255, 255, 255, 0.32);
+  transform: translateY(-2px);
+}
+
+.plate-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--rule);
+  background: var(--surface);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.plate-footer strong {
+  color: var(--frost);
+  font-weight: 520;
+  margin-right: 8px;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.plate-meta {
+  font: 500 11.5px/1 var(--mono);
+  color: var(--dim);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+/* Spec strip */
+.specs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 24px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--edge);
+  overflow: hidden;
+}
+
+.spec {
+  padding: 18px 22px;
+  border-right: 1px solid var(--rule);
+}
+
+.spec:last-child {
+  border-right: 0;
+}
+
+.spec-val {
+  display: block;
+  color: var(--frost);
+  font-size: 16px;
+  font-weight: 540;
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+}
+
+.spec-label {
+  display: block;
+  font-size: 12.5px;
+  color: var(--dim);
+}
+
+/* Sections */
+.section {
+  padding: clamp(52px, 6.5vw, 84px) 0;
+  border-top: 1px solid var(--rule);
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 30px;
+}
+
+.section-index {
+  display: inline-block;
+  font: 500 11.5px/1 var(--mono);
+  color: var(--steel);
+  letter-spacing: 0.1em;
+  margin-bottom: 10px;
+}
+
+h2 {
+  margin: 0;
+  color: var(--frost);
+  font-size: clamp(24px, 2.8vw, 32px);
+  font-weight: 530;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+.section-note {
+  margin: 0;
+  max-width: 40ch;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: right;
+}
+
+/* Renders Gallery */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.render-card {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  box-shadow: var(--edge);
+  overflow: hidden;
+  transition: border-color 0.22s var(--ease), transform 0.22s var(--ease), box-shadow 0.22s var(--ease);
+}
+
+.render-card:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  transform: translateY(-2px);
+  box-shadow: var(--edge), 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+.render-btn {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  text-align: left;
+}
+
+.render-media {
+  position: relative;
+  overflow: hidden;
+  background: #23262b;
+  border-bottom: 1px solid var(--rule);
+}
+
+.render-media img {
+  width: 100%;
+  aspect-ratio: 1500 / 954;
+  object-fit: cover;
+  transition: transform 0.55s var(--ease);
+}
+
+.render-card:hover .render-media img {
+  transform: scale(1.03);
+}
+
+.render-zoom-chip {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(10, 11, 13, 0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--frost);
+  opacity: 0;
+  transform: scale(0.92);
+  transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.render-card:hover .render-zoom-chip,
+.render-btn:focus-visible .render-zoom-chip {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.render-body {
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.render-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 500 11px/1 var(--mono);
+  letter-spacing: 0.06em;
+  color: var(--dim);
+}
+
+.render-title {
+  color: var(--frost);
+  font-size: 15.5px;
+  font-weight: 530;
+  letter-spacing: -0.02em;
+  margin-top: 2px;
+}
+
+.render-desc {
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+/* Engineering Documents */
+.doc-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.doc-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 22px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  box-shadow: var(--edge);
+  transition: background 0.18s var(--ease), border-color 0.18s var(--ease), transform 0.18s var(--ease);
+}
+
+.doc-row:hover {
+  background: var(--surface-2);
+  border-color: rgba(255, 255, 255, 0.2);
+  transform: translateY(-1px);
+}
+
+.doc-main {
+  display: flex;
+  gap: 14px;
+  min-width: 0;
+}
+
+.doc-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  background: var(--surface-2);
+  border: 1px solid var(--rule);
+  display: grid;
+  place-items: center;
+  color: var(--steel);
+  flex: none;
+  margin-top: 1px;
+}
+
+.doc-row:hover .doc-ico {
+  border-color: var(--rule-strong);
+  color: var(--frost);
+}
+
+.doc-title {
+  display: block;
+  color: var(--frost);
+  font-size: 15px;
+  font-weight: 530;
+  letter-spacing: -0.015em;
+  margin-bottom: 4px;
+}
+
+.doc-desc {
+  display: block;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.doc-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  flex: none;
+}
+
+.doc-tag {
+  font: 500 10.5px/1 var(--mono);
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--rule);
+  white-space: nowrap;
+}
+
+.doc-arrow {
+  color: var(--dim);
+  transition: color 0.18s var(--ease), transform 0.18s var(--ease);
+}
+
+.doc-row:hover .doc-arrow {
+  color: var(--frost);
+  transform: translate(2px, -2px);
+}
+
+/* Footer */
+.site-footer {
+  border-top: 1px solid var(--rule);
+  padding: 28px 0 40px;
+}
+
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--dim);
+}
+
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.footer-links a {
+  color: var(--muted);
+  transition: color 0.16s var(--ease);
+}
+
+.footer-links a:hover {
+  color: var(--frost);
+}
+
+/* Photo Viewer / Lightbox */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: rgba(7, 8, 10, 0.94);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.24s var(--ease), visibility 0.24s;
+}
+
+.lightbox.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.lb-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--rule);
+  background: rgba(12, 13, 16, 0.85);
+}
+
+.lb-title-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.lb-counter {
+  font: 500 12px/1 var(--mono);
+  color: var(--frost);
+  padding: 6px 9px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--rule);
+  flex: none;
+}
+
+.lb-heading {
+  min-width: 0;
+}
+
+.lb-name {
+  display: block;
+  color: var(--frost);
+  font-size: 14px;
+  font-weight: 540;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lb-dims {
+  display: block;
+  font: 400 11px/1.3 var(--mono);
+  color: var(--dim);
+}
+
+.lb-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.lb-zoom-group {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface-2);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.lb-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  min-width: 34px;
+  padding: 0 10px;
+  color: var(--text);
+  font-size: 12.5px;
+  transition: background 0.16s var(--ease), color 0.16s var(--ease);
+}
+
+.lb-tool:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--frost);
+}
+
+.lb-tool:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+
+.lb-zoom-readout {
+  min-width: 54px;
+  font: 500 11.5px/1 var(--mono);
+  border-left: 1px solid var(--rule);
+  border-right: 1px solid var(--rule);
+}
+
+.lb-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--rule);
+  color: var(--text);
+  transition: background 0.16s var(--ease), color 0.16s var(--ease), border-color 0.16s var(--ease);
+}
+
+.lb-icon-btn:hover {
+  background: var(--surface-hover);
+  border-color: var(--rule-strong);
+  color: var(--frost);
+}
+
+.lb-stage {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  user-select: none;
+  touch-action: none;
+  padding: 20px 68px;
+}
+
+.lb-canvas {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.lb-img {
+  max-width: 100%;
+  max-height: calc(100vh - 230px);
+  width: auto;
+  height: auto;
+  border-radius: 10px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.72);
+  transform-origin: center center;
+  will-change: transform;
+  cursor: zoom-in;
+  transition: transform 0.22s var(--ease), opacity 0.2s var(--ease);
+}
+
+.lb-img.zoomed {
+  cursor: grab;
+}
+
+.lb-img.dragging {
+  cursor: grabbing;
+  transition: none;
+}
+
+.lb-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(18, 20, 24, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--rule-strong);
+  color: var(--frost);
+  z-index: 3;
+  transition: background 0.18s var(--ease), border-color 0.18s var(--ease), opacity 0.2s var(--ease), transform 0.18s var(--ease);
+}
+
+.lb-nav:hover {
+  background: var(--surface-hover);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+.lb-prev {
+  left: 18px;
+}
+
+.lb-next {
+  right: 18px;
+}
+
+.lightbox.is-zoomed .lb-nav {
+  opacity: 0.3;
+}
+
+.lightbox.is-zoomed .lb-nav:hover {
+  opacity: 1;
+}
+
+.lb-dock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px 18px;
+  border-top: 1px solid var(--rule);
+  background: rgba(12, 13, 16, 0.88);
+}
+
+.lb-caption {
+  margin: 0;
+  max-width: 72ch;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.lb-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lb-thumb {
+  position: relative;
+  width: 82px;
+  aspect-ratio: 1500 / 954;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1.5px solid transparent;
+  opacity: 0.5;
+  transition: opacity 0.18s var(--ease), border-color 0.18s var(--ease), transform 0.18s var(--ease);
+}
+
+.lb-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lb-thumb:hover {
+  opacity: 0.85;
+}
+
+.lb-thumb[aria-current="true"] {
+  opacity: 1;
+  border-color: var(--frost);
+  transform: translateY(-1px);
+}
+
+/* Markdown Reader Modal */
+.reader-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(7, 8, 10, 0.84);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.22s var(--ease), visibility 0.22s;
+}
+
+.reader-backdrop.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.reader-panel {
+  width: min(820px, 100%);
+  max-height: min(86vh, 880px);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--rule-strong);
+  box-shadow: var(--edge), 0 32px 80px rgba(0, 0, 0, 0.72);
+  overflow: hidden;
+  transform: translateY(8px) scale(0.985);
+  transition: transform 0.24s var(--ease);
+}
+
+.reader-backdrop.open .reader-panel {
+  transform: translateY(0) scale(1);
+}
+
+.reader-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--surface-2);
+}
+
+.reader-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.reader-file {
+  font: 500 12px/1 var(--mono);
+  color: var(--steel);
+}
+
+.reader-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.reader-raw {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  color: var(--muted);
+  border: 1px solid var(--rule);
+  transition: color 0.16s, border-color 0.16s, background 0.16s;
+}
+
+.reader-raw:hover {
+  color: var(--frost);
+  border-color: var(--rule-strong);
+  background: var(--surface-hover);
+}
+
+.reader-body {
+  padding: 28px clamp(20px, 4vw, 38px) 36px;
+  overflow-y: auto;
+  color: var(--text);
+  font-size: 14.5px;
+  line-height: 1.68;
+}
+
+.reader-body h1 {
+  font-size: 24px;
+  letter-spacing: -0.03em;
+  margin: 0 0 16px;
+}
+
+.reader-body h2 {
+  font-size: 17px;
+  margin: 28px 0 10px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+}
+
+.reader-body h3 {
+  font-size: 15px;
+  color: var(--frost);
+  margin: 20px 0 8px;
+}
+
+.reader-body p {
+  margin: 0 0 14px;
+}
+
+.reader-body ul, .reader-body ol {
+  margin: 0 0 16px;
+  padding-left: 22px;
+}
+
+.reader-body li {
+  margin-bottom: 6px;
+}
+
+.reader-body strong {
+  color: var(--frost);
+  font-weight: 560;
+}
+
+.reader-body code {
+  font: 12.5px/1.4 var(--mono);
+  background: rgba(255, 255, 255, 0.06);
+  padding: 2px 6px;
+  border-radius: 5px;
+  color: var(--frost);
+}
+
+.reader-body pre {
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  border-radius: 9px;
+  background: #0b0c0f;
+  border: 1px solid var(--rule);
+  overflow-x: auto;
+}
+
+.reader-body pre code {
+  background: none;
+  padding: 0;
+}
+
+.reader-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 18px;
+  font-size: 13px;
+}
+
+.reader-body th, .reader-body td {
+  text-align: left;
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+.reader-body th {
+  color: var(--frost);
+  font-weight: 540;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.reader-body a {
+  color: var(--steel);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Responsive */
+@media (max-width: 960px) {
+  .hero-top {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .hero-copy {
+    justify-self: start;
+    max-width: 56ch;
+  }
+  .specs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .spec:nth-child(2) {
+    border-right: 0;
+  }
+  .spec:nth-child(1), .spec:nth-child(2) {
+    border-bottom: 1px solid var(--rule);
+  }
+  .gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .doc-list {
+    grid-template-columns: 1fr;
+  }
+  .section-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .section-note {
+    text-align: left;
+  }
+}
+
+@media (max-width: 640px) {
+  .wrap {
+    width: calc(100% - 32px);
+  }
+  .brand-code, .topnav-link {
+    display: none;
+  }
+  .gallery {
+    grid-template-columns: 1fr;
+  }
+  .plate-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .plate-badge {
+    right: 12px;
+    bottom: 12px;
+    padding: 7px 11px;
+    font-size: 12px;
+  }
+  .lb-stage {
+    padding: 12px 14px;
+  }
+  .lb-nav {
+    width: 38px;
+    height: 38px;
+  }
+  .lb-prev {
+    left: 10px;
+  }
+  .lb-next {
+    right: 10px;
+  }
+  .lb-dims, .lb-zoom-group {
+    display: none;
+  }
+  .lb-img {
+    max-height: calc(100vh - 210px);
+  }
+  .doc-row {
+    flex-direction: column;
+    gap: 14px;
+  }
+  .doc-side {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding-left: 52px;
+  }
+  .reader-backdrop {
+    padding: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
 </style>
 </head>
-<body><main>
-<header><div class="brand"><svg width="30" height="30" viewBox="-24 -24 48 48" fill="currentColor" aria-hidden="true"><path id="blade" d="M-5-6Q-6-18 11-21Q4-15 6-6Z"/><use href="#blade" transform="rotate(90)"/><use href="#blade" transform="rotate(180)"/><use href="#blade" transform="rotate(270)"/><circle r="4"/></svg> Silver Crest</div><small>8 L food processor &nbsp; / &nbsp; Offline library</small></header>
-<section class="hero"><div>
-<small>Existing and proposed drives</small>
-<h1>Processor simulator</h1>
-<p>Explore the circuits, run a shared load test or inspect both drive assemblies in 3D. Everything runs locally in your browser.</p>
-<nav><a class="primary" href="silver-crest.html">Open simulator ↗</a><a href="silver-crest.html#3d">3D studio ↗</a></nav>
-</div><a href="renders/hero.webp"><img src="renders/hero.webp" alt="Existing steel processor beside the proposed cutaway. Open full size."></a></section>
-<section><h2>Finished renders</h2><div class="cards">
-<a href="renders/hero.webp"><img src="renders/hero.webp" alt="">Exterior and proposed head ↗</a>
-<a href="renders/cutaway.webp"><img src="renders/cutaway.webp" alt="">Both assemblies in section ↗</a>
-<a href="renders/motor.webp"><img src="renders/motor.webp" alt="">Brushed and brushless drives ↗</a>
-</div></section>
-<section><h2>Engineering files</h2><div class="list">
-<a href="engineering/SC8-schematic.pdf">Electrical schematic <small>PDF · 4 sheets</small></a>
-<a href="engineering/SC8-terminals.csv">Terminal connections <small>CSV</small></a>
-<a href="ENGINEERING.md">Engineering assumptions <small>MD</small></a>
-<a href="STUDIO.md">3D model guide <small>MD</small></a>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="-24 -24 48 48" fill="currentColor">
+          <path id="blade" d="M-5-6Q-6-18 11-21Q4-15 6-6Z"/>
+          <use href="#blade" transform="rotate(90)"/>
+          <use href="#blade" transform="rotate(180)"/>
+          <use href="#blade" transform="rotate(270)"/>
+          <circle r="4"/>
+        </svg>
+      </span>
+      <span>Silver Crest</span>
+      <span class="brand-code">SC8 · 8 L</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a class="topnav-link" href="#renders">Renders</a>
+      <a class="topnav-link" href="#engineering">Engineering</a>
+      <a class="nav-cta" id="navOpenSim" href="silver-crest.html">
+        <span>Open simulator</span>
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>
+      </a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-top">
+        <div>
+          <p class="kicker">Existing universal drive &nbsp;/&nbsp; Proposed 4:1 brushless head</p>
+          <h1>Processor simulator</h1>
+        </div>
+        <div class="hero-copy">
+          <p>Compare the reconstructed two-speed universal motor against a power-limited brushless drive under shared load, trace all four electrical sheets, or inspect both assemblies live in 3D.</p>
+          <div class="actions">
+            <a class="btn btn-primary" id="heroOpenSim" href="silver-crest.html">
+              <span>Open simulator</span>
+              <svg class="arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>
+            </a>
+            <a class="btn btn-secondary" id="heroOpen3d" href="silver-crest.html#3d">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M12 12 20 7.5M12 12v9M12 12 4 7.5"/></svg>
+              <span>3D studio</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <figure class="hero-plate">
+        <button class="plate-trigger" id="heroInspect" type="button" data-open-viewer="0" aria-label="Open full-resolution photo viewer for Exterior and proposed cutaway render">
+          <img src="renders/hero.webp" width="2048" height="1300" alt="Existing brushed steel Silver Crest 8 L food processor beside the cutaway of the proposed brushless replacement head.">
+          <span class="plate-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            <span>Inspect render</span>
+          </span>
+        </button>
+        <figcaption class="plate-footer">
+          <span><strong>FIG 01</strong> Existing steel processor beside the proposed brushless cutaway</span>
+          <span class="plate-meta">2048 × 1300 · STUDIO RENDER</span>
+        </figcaption>
+      </figure>
+
+      <div class="specs" aria-label="Modeled system summary">
+        <div class="spec">
+          <span class="spec-val mono">220 V · 50 Hz</span>
+          <span class="spec-label">Modeled AC supply</span>
+        </div>
+        <div class="spec">
+          <span class="spec-val mono">400 – 1,000 W</span>
+          <span class="spec-label">Selectable drive budgets</span>
+        </div>
+        <div class="spec">
+          <span class="spec-val mono">4 : 1 Planetary</span>
+          <span class="spec-label">Proposed reduction stage</span>
+        </div>
+        <div class="spec">
+          <span class="spec-val mono">4 Sheets · 204 Nets</span>
+          <span class="spec-label">SC8 Rev A electrical review</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="renders">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="section-index">01 / STUDIO STUDIES</span>
+          <h2>Finished renders</h2>
+        </div>
+        <p class="section-note">Select any study to open the full-resolution viewer with zoom, pan, and keyboard stepping.</p>
+      </div>
+
+      <div class="gallery">
+        <figure class="render-card">
+          <button class="render-btn" id="renderCard0" type="button" data-open-viewer="0" aria-label="Inspect Exterior and proposed head render">
+            <div class="render-media">
+              <img src="renders/hero.webp" width="2048" height="1300" loading="lazy" alt="Existing exterior processor on left beside proposed brushless cutaway on right.">
+              <span class="render-zoom-chip" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg>
+              </span>
+            </div>
+            <figcaption class="render-body">
+              <div class="render-meta"><span>FIG 01</span><span>2048 × 1300</span></div>
+              <span class="render-title">Exterior and proposed head</span>
+              <span class="render-desc">Brushed steel production silhouette paired with the proposed detachable brushless drive cutaway.</span>
+            </figcaption>
+          </button>
+        </figure>
+
+        <figure class="render-card">
+          <button class="render-btn" id="renderCard1" type="button" data-open-viewer="1" aria-label="Inspect Both assemblies in section render">
+            <div class="render-media">
+              <img src="renders/cutaway.webp" width="1500" height="954" loading="lazy" alt="Cross-section cutaway comparing both complete processor assemblies side by side.">
+              <span class="render-zoom-chip" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg>
+              </span>
+            </div>
+            <figcaption class="render-body">
+              <div class="render-meta"><span>FIG 02</span><span>1500 × 954</span></div>
+              <span class="render-title">Both assemblies in section</span>
+              <span class="render-desc">Side-by-side cutaway showing the direct-drive universal armature against the brushless head and 8 L bowl.</span>
+            </figcaption>
+          </button>
+        </figure>
+
+        <figure class="render-card">
+          <button class="render-btn" id="renderCard2" type="button" data-open-viewer="2" aria-label="Inspect Brushed and brushless drives render">
+            <div class="render-media">
+              <img src="renders/motor.webp" width="1500" height="954" loading="lazy" alt="Close-up comparison of exposed brushed universal motor and brushless drive electronics with planetary gear stage.">
+              <span class="render-zoom-chip" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg>
+              </span>
+            </div>
+            <figcaption class="render-body">
+              <div class="render-meta"><span>FIG 03</span><span>1500 × 954</span></div>
+              <span class="render-title">Brushed and brushless drives</span>
+              <span class="render-desc">Exposed universal commutator and series field coils beside the power-limited PCB, stator, and planetary stage.</span>
+            </figcaption>
+          </button>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="engineering">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="section-index">02 / DOCUMENTATION</span>
+          <h2>Engineering files</h2>
+        </div>
+        <p class="section-note">Preliminary electrical review sheets, netlist export, and physical modeling notes.</p>
+      </div>
+
+      <div class="doc-list">
+        <a class="doc-row" id="docSchematic" href="engineering/SC8-schematic.pdf" target="_blank" rel="noopener">
+          <div class="doc-main">
+            <span class="doc-ico" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+            </span>
+            <span>
+              <span class="doc-title">Electrical schematic (SC8 Rev A)</span>
+              <span class="doc-desc">AC input, DC link, three-phase MOSFET bridge, and MCU fault-interlock review sheets.</span>
+            </span>
+          </div>
+          <span class="doc-side">
+            <span class="doc-tag">PDF · 4 SHEETS</span>
+            <svg class="doc-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>
+          </span>
+        </a>
+
+        <a class="doc-row" id="docTerminals" href="engineering/SC8-terminals.csv" download>
+          <div class="doc-main">
+            <span class="doc-ico" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>
+            </span>
+            <span>
+              <span class="doc-title">Terminal connections</span>
+              <span class="doc-desc">Logical netlist covering 204 terminals across 52 component and module references.</span>
+            </span>
+          </div>
+          <span class="doc-side">
+            <span class="doc-tag">CSV · 204 NETS</span>
+            <svg class="doc-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3.5v7.5M4.8 8.2 8 11.4l3.2-3.2M3.5 13.5h9"/></svg>
+          </span>
+        </a>
+
+        <a class="doc-row" id="docEngineering" href="ENGINEERING.md" data-doc-reader data-doc-title="Engineering review &amp; model equations">
+          <div class="doc-main">
+            <span class="doc-ico" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            </span>
+            <span>
+              <span class="doc-title">Engineering assumptions</span>
+              <span class="doc-desc">Provisional sizing calculations, safety boundaries, torque equations, and model limits.</span>
+            </span>
+          </div>
+          <span class="doc-side">
+            <span class="doc-tag">DOC · MD</span>
+            <svg class="doc-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>
+          </span>
+        </a>
+
+        <a class="doc-row" id="docStudio" href="STUDIO.md" data-doc-reader data-doc-title="3D studio &amp; assembly guide">
+          <div class="doc-main">
+            <span class="doc-ico" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M12 12 20 7.5M12 12v9M12 12 4 7.5"/></svg>
+            </span>
+            <span>
+              <span class="doc-title">3D model guide</span>
+              <span class="doc-desc">Interactive studio controls, mechanical assumptions, and on-demand GLB / Blender export steps.</span>
+            </span>
+          </div>
+          <span class="doc-side">
+            <span class="doc-tag">DOC · MD</span>
+            <svg class="doc-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>Concept study · Reconstructed internals and simulated readings · Not a wiring or repair guide</span>
+    <div class="footer-links">
+      <a href="README.md" data-doc-reader data-doc-title="Project guide">Project guide</a>
+      <a href="silver-crest.html">Simulator</a>
+      <a href="silver-crest.html#3d">3D studio</a>
+    </div>
+  </div>
+</footer>
+
+<!-- Full-Resolution Photo Viewer -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lbName" aria-hidden="true">
+  <div class="lb-bar">
+    <div class="lb-title-group">
+      <span class="lb-counter" id="lbCounter">01 / 03</span>
+      <div class="lb-heading">
+        <span class="lb-name" id="lbName">Exterior and proposed head</span>
+        <span class="lb-dims" id="lbDims">2048 × 1300 · WEBP</span>
+      </div>
+    </div>
+    <div class="lb-tools">
+      <div class="lb-zoom-group" role="group" aria-label="Zoom controls">
+        <button class="lb-tool" id="lbZoomOut" type="button" aria-label="Zoom out">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>
+        </button>
+        <button class="lb-tool lb-zoom-readout" id="lbZoomReset" type="button" title="Reset zoom (0)">Fit</button>
+        <button class="lb-tool" id="lbZoomIn" type="button" aria-label="Zoom in">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+      <a class="lb-icon-btn" id="lbDownload" href="renders/hero.webp" download aria-label="Download image" title="Download image">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>
+      </a>
+      <button class="lb-icon-btn" id="lbClose" type="button" aria-label="Close photo viewer" title="Close (Esc)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="lb-stage" id="lbStage">
+    <button class="lb-nav lb-prev" id="lbPrev" type="button" aria-label="Previous render">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <div class="lb-canvas" id="lbCanvas">
+      <img class="lb-img" id="lbImg" src="" alt="" draggable="false">
+    </div>
+    <button class="lb-nav lb-next" id="lbNext" type="button" aria-label="Next render">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+  </div>
+
+  <div class="lb-dock">
+    <p class="lb-caption" id="lbCaption"></p>
+    <div class="lb-strip" id="lbStrip" role="tablist" aria-label="Select render"></div>
+  </div>
 </div>
-</section>
-<section><h2>Simulator previews</h2><div class="cards">
-<a href="previews/schematic-preview.webp"><img src="previews/schematic-preview.webp" alt="">Existing circuit</a>
-<a href="previews/optimized-preview.webp"><img src="previews/optimized-preview.webp" alt="">Proposed circuit</a>
-<a href="previews/comparison-preview.webp"><img src="previews/comparison-preview.webp" alt="">Synchronized comparison</a>
-<a href="previews/studio-preview.webp"><img src="previews/studio-preview.webp" alt="">3D studio</a>
-<a href="previews/blades-dense-yam.webp"><img src="previews/blades-dense-yam.webp" alt="">Dense yam test</a>
-<a href="previews/exploded.webp"><img src="previews/exploded.webp" alt="">Exploded assembly</a>
-</div></section>
-<footer><span>Concept study · Reconstructed internals and simulated readings</span><a href="README.md">Project guide</a></footer>
-</main></body></html>
+
+<!-- Markdown Document Reader Modal -->
+<div class="reader-backdrop" id="docReader" role="dialog" aria-modal="true" aria-labelledby="readerTitle" aria-hidden="true">
+  <div class="reader-panel">
+    <div class="reader-head">
+      <div class="reader-meta">
+        <span class="reader-file" id="readerFile">ENGINEERING.md</span>
+        <span class="lb-name" id="readerTitle">Engineering review</span>
+      </div>
+      <div class="reader-actions">
+        <a class="reader-raw" id="readerRaw" href="ENGINEERING.md" target="_blank" rel="noopener">Open raw</a>
+        <button class="lb-icon-btn" id="readerClose" type="button" aria-label="Close document reader" title="Close (Esc)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <article class="reader-body" id="readerBody"></article>
+  </div>
+</div>
+
+<script>
+(() => {
+  const RENDERS = [
+    {
+      src: 'renders/hero.webp',
+      title: 'Exterior and proposed head',
+      dims: '2048 × 1300 · WEBP',
+      caption: 'Existing brushed stainless Silver Crest 8 L processor (left) paired with the proposed detachable brushless head cutaway (right).',
+      alt: 'Existing brushed steel Silver Crest 8 L processor beside the proposed brushless replacement head cutaway.'
+    },
+    {
+      src: 'renders/cutaway.webp',
+      title: 'Both assemblies in section',
+      dims: '1500 × 954 · WEBP',
+      caption: 'Cross-section comparison of the direct-drive universal armature (left) against the proposed brushless motor, electronics board, and 4:1 planetary reducer (right).',
+      alt: 'Cross-section cutaway comparing the existing universal motor assembly and the proposed brushless assembly.'
+    },
+    {
+      src: 'renders/motor.webp',
+      title: 'Brushed and brushless drives',
+      dims: '1500 × 954 · WEBP',
+      caption: 'Exposed drive units: laminated universal armature, commutator, and series field windings (left) beside the three-phase BLDC stator, DC-link capacitors, and planetary carrier (right).',
+      alt: 'Close-up studio render of the exposed brushed universal motor next to the proposed brushless drive electronics and gear stage.'
+    }
+  ];
+
+  // Photo Viewer state
+  const lb = document.getElementById('lightbox');
+  const lbStage = document.getElementById('lbStage');
+  const lbImg = document.getElementById('lbImg');
+  const lbCounter = document.getElementById('lbCounter');
+  const lbName = document.getElementById('lbName');
+  const lbDims = document.getElementById('lbDims');
+  const lbCaption = document.getElementById('lbCaption');
+  const lbStrip = document.getElementById('lbStrip');
+  const lbDownload = document.getElementById('lbDownload');
+  const lbZoomOut = document.getElementById('lbZoomOut');
+  const lbZoomIn = document.getElementById('lbZoomIn');
+  const lbZoomReset = document.getElementById('lbZoomReset');
+  const lbPrev = document.getElementById('lbPrev');
+  const lbNext = document.getElementById('lbNext');
+  const lbClose = document.getElementById('lbClose');
+
+  let index = 0;
+  let scale = 1;
+  let tx = 0;
+  let ty = 0;
+  let dragging = false;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let dragBaseX = 0;
+  let dragBaseY = 0;
+  let swipeStartX = 0;
+  let swipeStartY = 0;
+  let lastTrigger = null;
+  let preloaded = false;
+
+  // Build filmstrip thumbnails once
+  RENDERS.forEach((item, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'lb-thumb';
+    btn.setAttribute('aria-label', 'View ' + item.title);
+    btn.innerHTML = '<img src="' + item.src + '" alt="">';
+    btn.addEventListener('click', () => showSlide(i));
+    lbStrip.appendChild(btn);
+  });
+
+  function clampPan() {
+    if (scale <= 1) {
+      tx = 0;
+      ty = 0;
+      return;
+    }
+    const rect = lbImg.getBoundingClientRect();
+    const baseW = rect.width / scale;
+    const baseH = rect.height / scale;
+    const maxX = Math.max(0, (baseW * (scale - 1)) / 2 + 40);
+    const maxY = Math.max(0, (baseH * (scale - 1)) / 2 + 40);
+    tx = Math.max(-maxX, Math.min(maxX, tx));
+    ty = Math.max(-maxY, Math.min(maxY, ty));
+  }
+
+  function applyTransform() {
+    clampPan();
+    lbImg.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0) scale(' + scale.toFixed(3) + ')';
+    const zoomed = scale > 1.01;
+    lbImg.classList.toggle('zoomed', zoomed);
+    lb.classList.toggle('is-zoomed', zoomed);
+    lbZoomReset.textContent = zoomed ? Math.round(scale * 100) + '%' : 'Fit';
+    lbZoomOut.disabled = scale <= 1;
+    lbZoomIn.disabled = scale >= 3.5;
+  }
+
+  function resetZoom() {
+    scale = 1;
+    tx = 0;
+    ty = 0;
+    applyTransform();
+  }
+
+  function setZoom(nextScale, originClientX, originClientY) {
+    const clamped = Math.max(1, Math.min(3.5, nextScale));
+    if (clamped === 1) {
+      resetZoom();
+      return;
+    }
+    if (originClientX != null && originClientY != null) {
+      const stageRect = lbStage.getBoundingClientRect();
+      const cx = originClientX - (stageRect.left + stageRect.width / 2);
+      const cy = originClientY - (stageRect.top + stageRect.height / 2);
+      const ratio = clamped / scale;
+      tx = cx - (cx - tx) * ratio;
+      ty = cy - (cy - ty) * ratio;
+    }
+    scale = clamped;
+    applyTransform();
+  }
+
+  function showSlide(i) {
+    index = (i + RENDERS.length) % RENDERS.length;
+    const item = RENDERS[index];
+    resetZoom();
+    lbImg.src = item.src;
+    lbImg.alt = item.alt;
+    lbCounter.textContent = String(index + 1).padStart(2, '0') + ' / ' + String(RENDERS.length).padStart(2, '0');
+    lbName.textContent = item.title;
+    lbDims.textContent = item.dims;
+    lbCaption.textContent = item.caption;
+    lbDownload.href = item.src;
+    Array.from(lbStrip.children).forEach((el, idx) => {
+      el.setAttribute('aria-current', idx === index ? 'true' : 'false');
+    });
+  }
+
+  function openLightbox(i, trigger) {
+    lastTrigger = trigger || document.activeElement;
+    if (!preloaded) {
+      preloaded = true;
+      RENDERS.forEach((r) => { const img = new Image(); img.src = r.src; });
+    }
+    showSlide(i);
+    lb.classList.add('open');
+    lb.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('modal-open');
+    lbClose.focus();
+  }
+
+  function closeLightbox() {
+    if (!lb.classList.contains('open')) return;
+    lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('modal-open');
+    resetZoom();
+    if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus();
+  }
+
+  document.querySelectorAll('[data-open-viewer]').forEach((el) => {
+    el.addEventListener('click', () => {
+      openLightbox(Number(el.getAttribute('data-open-viewer')) || 0, el);
+    });
+  });
+
+  lbPrev.addEventListener('click', () => showSlide(index - 1));
+  lbNext.addEventListener('click', () => showSlide(index + 1));
+  lbClose.addEventListener('click', closeLightbox);
+  lbZoomIn.addEventListener('click', () => setZoom(scale + 0.5));
+  lbZoomOut.addEventListener('click', () => setZoom(scale - 0.5));
+  lbZoomReset.addEventListener('click', resetZoom);
+
+  // Close when clicking backdrop outside image & controls
+  lbStage.addEventListener('click', (e) => {
+    if (e.target === lbStage || e.target.id === 'lbCanvas') closeLightbox();
+  });
+
+  // Double-click image to toggle 1x <-> 2.25x around cursor
+  lbImg.addEventListener('dblclick', (e) => {
+    e.preventDefault();
+    if (scale > 1.05) resetZoom();
+    else setZoom(2.25, e.clientX, e.clientY);
+  });
+
+  // Wheel zoom on stage
+  lbStage.addEventListener('wheel', (e) => {
+    if (!lb.classList.contains('open')) return;
+    e.preventDefault();
+    const delta = e.deltaY < 0 ? 0.3 : -0.3;
+    setZoom(scale + delta, e.clientX, e.clientY);
+  }, { passive: false });
+
+  // Pointer drag-to-pan (when zoomed) or swipe-to-navigate (at 1x)
+  lbStage.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button, a')) return;
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    swipeStartX = e.clientX;
+    swipeStartY = e.clientY;
+    if (scale > 1.01) {
+      dragging = true;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      dragBaseX = tx;
+      dragBaseY = ty;
+      lbImg.classList.add('dragging');
+      lbStage.setPointerCapture(e.pointerId);
+    }
+  });
+
+  lbStage.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    tx = dragBaseX + (e.clientX - dragStartX);
+    ty = dragBaseY + (e.clientY - dragStartY);
+    applyTransform();
+  });
+
+  function endPointer(e) {
+    if (dragging) {
+      dragging = false;
+      lbImg.classList.remove('dragging');
+      if (lbStage.hasPointerCapture(e.pointerId)) lbStage.releasePointerCapture(e.pointerId);
+      return;
+    }
+    if (scale <= 1.01 && e.pointerType !== 'mouse' && swipeStartX) {
+      const dx = e.clientX - swipeStartX;
+      const dy = e.clientY - swipeStartY;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        showSlide(dx < 0 ? index + 1 : index - 1);
+      }
+    }
+    swipeStartX = 0;
+  }
+
+  lbStage.addEventListener('pointerup', endPointer);
+  lbStage.addEventListener('pointercancel', endPointer);
+
+  // Markdown Document Reader (enhances .md links over HTTP/HTTPS; falls back cleanly on file://)
+  const reader = document.getElementById('docReader');
+  const readerFile = document.getElementById('readerFile');
+  const readerTitle = document.getElementById('readerTitle');
+  const readerRaw = document.getElementById('readerRaw');
+  const readerBody = document.getElementById('readerBody');
+  const readerClose = document.getElementById('readerClose');
+  let readerTrigger = null;
+
+  function esc(s) {
+    return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  }
+
+  function inlineMd(s) {
+    return esc(s)
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) => {
+        const safe = /^(https?:|#|engineering\/|renders\/|silver-crest\.html|[A-Za-z0-9._/-]+\.md)/.test(href) ? href : '#';
+        const blank = safe.startsWith('http') || safe.endsWith('.pdf') ? ' target="_blank" rel="noopener"' : '';
+        return '<a href="' + safe + '"' + blank + '>' + label + '</a>';
+      });
+  }
+
+  function renderMarkdown(md) {
+    const lines = md.replace(/\r\n/g, '\n').split('\n');
+    let out = '';
+    let i = 0;
+    while (i < lines.length) {
+      const line = lines[i];
+      if (!line.trim()) { i++; continue; }
+      if (line.startsWith('```')) {
+        const code = [];
+        i++;
+        while (i < lines.length && !lines[i].startsWith('```')) { code.push(lines[i++]); }
+        i++;
+        out += '<pre><code>' + esc(code.join('\n')) + '</code></pre>';
+        continue;
+      }
+      if (/^    /.test(line)) {
+        const code = [];
+        while (i < lines.length && (/^    /.test(lines[i]) || !lines[i].trim())) {
+          code.push(lines[i].replace(/^    /, ''));
+          i++;
+        }
+        out += '<pre><code>' + esc(code.join('\n').trimEnd()) + '</code></pre>';
+        continue;
+      }
+      const h = line.match(/^(#{1,3})\s+(.+)$/);
+      if (h) {
+        const tag = 'h' + h[1].length;
+        out += '<' + tag + '>' + inlineMd(h[2]) + '</' + tag + '>';
+        i++;
+        continue;
+      }
+      if (line.includes('|') && i + 1 < lines.length && /^\|?[\s:|-]+\|[\s:|-]*$/.test(lines[i + 1])) {
+        const splitRow = (r) => r.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+        const head = splitRow(line);
+        i += 2;
+        const rows = [];
+        while (i < lines.length && lines[i].includes('|') && lines[i].trim()) rows.push(splitRow(lines[i++]));
+        out += '<table><thead><tr>' + head.map((c) => '<th>' + inlineMd(c) + '</th>').join('') + '</tr></thead><tbody>'
+          + rows.map((r) => '<tr>' + r.map((c) => '<td>' + inlineMd(c) + '</td>').join('') + '</tr>').join('')
+          + '</tbody></table>';
+        continue;
+      }
+      if (/^[-*]\s+/.test(line)) {
+        const items = [];
+        while (i < lines.length && /^[-*]\s+/.test(lines[i])) items.push(lines[i++].replace(/^[-*]\s+/, ''));
+        out += '<ul>' + items.map((it) => '<li>' + inlineMd(it) + '</li>').join('') + '</ul>';
+        continue;
+      }
+      if (/^\d+\.\s+/.test(line)) {
+        const items = [];
+        while (i < lines.length && /^\d+\.\s+/.test(lines[i])) items.push(lines[i++].replace(/^\d+\.\s+/, ''));
+        out += '<ol>' + items.map((it) => '<li>' + inlineMd(it) + '</li>').join('') + '</ol>';
+        continue;
+      }
+      const para = [];
+      while (i < lines.length && lines[i].trim() && !/^(#{1,3}\s|[-*]\s|\d+\.\s|```|    )/.test(lines[i])) {
+        if (lines[i].includes('|') && i + 1 < lines.length && /^\|?[\s:|-]+\|[\s:|-]*$/.test(lines[i + 1])) break;
+        para.push(lines[i++].trim());
+      }
+      out += '<p>' + inlineMd(para.join(' ')) + '</p>';
+    }
+    return out;
+  }
+
+  async function openReader(href, title, trigger) {
+    readerTrigger = trigger || document.activeElement;
+    readerFile.textContent = href;
+    readerTitle.textContent = title || href;
+    readerRaw.href = href;
+    readerBody.innerHTML = '<p style="color:var(--muted)">Loading document…</p>';
+    reader.classList.add('open');
+    reader.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('modal-open');
+    readerClose.focus();
+    try {
+      const res = await fetch(href);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const text = await res.text();
+      readerBody.innerHTML = renderMarkdown(text);
+      readerBody.scrollTop = 0;
+    } catch {
+      closeReader();
+      window.open(href, '_blank', 'noopener');
+    }
+  }
+
+  function closeReader() {
+    if (!reader.classList.contains('open')) return;
+    reader.classList.remove('open');
+    reader.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('modal-open');
+    if (readerTrigger && typeof readerTrigger.focus === 'function') readerTrigger.focus();
+  }
+
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    document.querySelectorAll('[data-doc-reader]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        openReader(link.getAttribute('href'), link.getAttribute('data-doc-title'), link);
+      });
+    });
+  }
+
+  readerClose.addEventListener('click', closeReader);
+  reader.addEventListener('click', (e) => {
+    if (e.target === reader) closeReader();
+  });
+
+  // Global keyboard shortcuts
+  window.addEventListener('keydown', (e) => {
+    if (lb.classList.contains('open')) {
+      if (e.key === 'Escape') closeLightbox();
+      else if (e.key === 'ArrowLeft') showSlide(index - 1);
+      else if (e.key === 'ArrowRight') showSlide(index + 1);
+      else if (e.key === '+' || e.key === '=') setZoom(scale + 0.5);
+      else if (e.key === '-' || e.key === '_') setZoom(scale - 0.5);
+      else if (e.key === '0') resetZoom();
+    } else if (reader.classList.contains('open') && e.key === 'Escape') {
+      closeReader();
+    }
+  });
+})();
+</script>
+</body>
+</html>
