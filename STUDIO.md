@@ -29,13 +29,11 @@ Dimensions are proportional estimates. The nominal model stands about 0.394 m hi
 
 ## Asset guide
 
-- **renders/** contains the exterior paired with the proposed cutaway, both cutaways together, and both exposed drive units. Existing is left in every image.
-- **models/Blender/** contains three editable, lit Cycles scenes created with Blender 4.3.2. Select the active camera for the render composition. Units use 0.1 m per Blender unit. The scene files and renders are static studies. The interactive animation runs in the HTML file.
-- **models/GLB/** contains five static poses for each design. Each file contains the geometry visible in its pose, with the source millimetres scaled to metres at the root. Assemblies group meshes by material. The interactive version adds procedural lettering, a lighting environment, contact shadows, labels and food. Minor grip, coupling and gear details were refined after the Blender studies.
-- **Source** includes the parametric geometry, playback, tests, engineering notes and rendering scripts. All source and assets are included in this folder.
+- **renders/** contains WebP renders of the exterior paired with the proposed cutaway, both cutaways together, and both exposed drive units. Existing is left in every image.
+- **Source & generators** (`src/studio/` and `art/`) include the parametric Three.js geometry, playback, tests, engineering notes and scripts to regenerate static `.glb` poses and Blender Cycles `.blend`/`.png` studies on demand.
 
 ## Optional developer workflow
 
-Use Node.js with TypeScript stripping support (22.18 or newer). From the source root, run `npm ci`, `npm run build` and `npm test`. Run `npm run dev` to serve the viewer on port 3000. Set `CHROMIUM_PATH` to your Chromium executable or install the Playwright browser, then run `npm run test:ui`.
+Use Node.js with TypeScript stripping support (22.18 or newer). From the source root, run `npm ci`, `npm run build` and `npm test`. Run `npm run dev` to serve the landing page and simulator on port 3000. Set `CHROMIUM_PATH` to your Chromium executable or install the Playwright browser, then run `npm run test:ui`.
 
-Run `node art/export.mjs` to create the ten GLB snapshots in `generated/`. Render with `blender -b -t 4 -P art/studio.py -- hero`. Replace `hero` with `cutaway` or `motor` for the alternate compositions. The hero script expects Liberation Serif Bold at the Linux path in the script. Append `test` for a fast render without saving a scene file. Use a separate output directory for experiments if you want to keep earlier results.
+Run `node art/export.mjs` to generate all ten `.glb` snapshots in `generated/`. Render `.blend` scenes and PNGs with `blender -b -t 4 -P art/studio.py -- hero`. Replace `hero` with `cutaway` or `motor` for the alternate compositions. The hero script expects Liberation Serif Bold at the Linux path in the script. Append `test` for a fast render without saving a scene file.

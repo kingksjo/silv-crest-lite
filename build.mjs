@@ -1,6 +1,7 @@
 import { build } from 'esbuild'
-import { readFileSync, writeFileSync, watch } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync, watch } from 'node:fs'
 import { createServer } from 'node:http'
+import { extname, resolve } from 'node:path'
 const read = (p) => readFileSync(p, 'utf8')
 async function bundle() {
   const result = await build({
@@ -37,18 +38,34 @@ async function bundle() {
 }
 await bundle()
 if (process.argv.includes('--dev')) {
+  const root = resolve('.')
+  const mime = {
+    '.html': 'text/html;charset=utf-8',
+    '.webp': 'image/webp',
+    '.png': 'image/png',
+    '.woff2': 'font/woff2',
+    '.pdf': 'application/pdf',
+    '.csv': 'text/csv;charset=utf-8',
+    '.md': 'text/markdown;charset=utf-8',
+  }
   let pending
   watch('src', { recursive: true }, () => {
     clearTimeout(pending)
     pending = setTimeout(() => bundle().catch(console.error), 100)
   })
   createServer((req, res) => {
-    if (!['/', '/silver-crest.html'].includes(req.url)) {
+    const pathname = decodeURIComponent((req.url || '/').split('?')[0])
+    const rel = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '')
+    const file = resolve(root, rel)
+    const type = mime[extname(file).toLowerCase()]
+    if (!type || !file.startsWith(root + '/') || !existsSync(file)) {
       res.writeHead(404).end()
       return
     }
     res
-      .writeHead(200, { 'Content-Type': 'text/html;charset=utf-8', 'Cache-Control': 'no-store' })
-      .end(read('silver-crest.html'))
-  }).listen(3000, '0.0.0.0', () => console.log('Local simulator at http://localhost:3000'))
+      .writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-store' })
+      .end(readFileSync(file))
+  }).listen(3000, '0.0.0.0', () =>
+    console.log('Landing page at http://localhost:3000 (simulator at /silver-crest.html)'),
+  )
 }

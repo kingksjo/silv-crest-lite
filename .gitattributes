@@ -8,6 +8,4 @@
 *.glb binary
 *.pdf binary
 *.csv -text
-references/** -text -diff
-archive/** -text -diff
 silver-crest.html -text -diff linguist-generated=true

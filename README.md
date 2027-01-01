@@ -2,35 +2,19 @@
 
 Open `silver-crest.html` in a modern browser. The React application, drawings, icons, typeface and licenses are embedded in this file. The simulator works offline.
 
-**Quick start** — Extract the ZIP, then double-click [silver-crest.html](silver-crest.html). Open [the asset library](index.html) to browse the completed renders and schematics. The library uses relative links, so keep its folders together.
+**Quick start** — Open [index.html](index.html) for the project landing page, or open [silver-crest.html](silver-crest.html) directly to launch the simulator. Both work offline from disk without a server.
 
-The simulator runs directly from disk without a server, npm installation or Blender. The 3D workspace uses WebGL 2. A browser with hardware acceleration gives the smoothest motion. On slower computers, select one machine at a time. The [finished renders](renders/) are available on any device with a PNG viewer.
+The simulator runs directly from disk without a server, npm installation or Blender. The 3D workspace uses WebGL 2. A browser with hardware acceleration gives the smoothest motion. On slower computers, select one machine at a time. The [finished renders](renders/) are available in WebP format for fast loading.
 
 ## Project map
 
 | Location | Contents |
 | --- | --- |
+| [index.html](index.html) | Landing page with renders, engineering links, previews and simulator shortcuts |
 | [silver-crest.html](silver-crest.html) | Self-contained production app including fonts, interface artwork, simulation and 3D geometry |
-| [index.html](index.html) | Offline project library with application shortcuts |
 | [engineering](engineering/) | Four-sheet electrical PDF and terminal table |
-| [renders](renders/) and [previews](previews/) | Finished Blender images, interface screenshots and demonstration views |
-| [models/Blender](models/Blender/) and [models/GLB](models/GLB/) | Three editable scenes and five ready-to-import poses per system |
-| [references](references/README.md) | Original uploads, extracted photos and detail views |
-| [archive](archive/README.md) | Seven previous simulator versions, unique previews and the preliminary engineering review |
-| [src](src/), [test](test/) and [art](art/) | Application source, tests, fonts, licenses, finished WebP artwork and optional creation scripts |
-
-## Local Git setup
-
-The ZIP contains a clean project snapshot, a dependency lockfile, binary file rules and ignore rules. No local Git configuration, remotes, account information or dependency folders are required. To start fresh, open a terminal in the extracted project root.
-
-```sh
-git init -b main
-git add .
-git status --short
-git commit -m "Import Silver Crest 8 L simulator and project assets"
-```
-
-The original uploads and historical prototypes are included in this snapshot. Review them before publishing to a public repository. The oldest HTML version includes photographs. All individual assets fit in ordinary Git without Git LFS.
+| [renders](renders/) and [previews](previews/) | WebP Blender renders and simulator interface previews |
+| [src](src/), [test](test/) and [art](art/) | Application source, tests, fonts, licenses, embedded WebP artwork and optional Blender/GLB export scripts |
 
 ## Choose a system
 
@@ -111,9 +95,9 @@ npm run build
 npm test
 ```
 
-`npm run dev` serves the simulator on port 3000 and rebuilds it when source files change. Refresh the browser to load changes. The production build checks TypeScript and bundles a standalone HTML file with esbuild.
+`npm run dev` serves the landing page (`index.html`) and simulator (`/silver-crest.html`) on port 3000 and rebuilds `silver-crest.html` when source files change. Refresh the browser to load changes. The production build checks TypeScript and bundles a standalone HTML file with esbuild.
 
-Run `npx playwright install chromium` followed by `npm run test:ui` to verify the offline build and refresh the previews for both systems. To use a local browser instead, run `CHROMIUM_PATH=/usr/bin/chromium npm run test:ui` with the path to your executable.
+Run `npx playwright install chromium` followed by `npm run test:ui` to verify the offline build (screenshots and test exports are written to the gitignored `test-results/` folder; pass `UPDATE_ENGINEERING=1` to refresh `engineering/`). To use a local browser instead, run `CHROMIUM_PATH=/usr/bin/chromium npm run test:ui` with the path to your executable.
 
 ## Architecture
 
