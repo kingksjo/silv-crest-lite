@@ -1,6 +1,11 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const icons={
+ scheme:'<path d="M4 12h5m6 0h5M9 8l6 4-6 4zM15 7v10M4 5v3m16-3v3M4 16v3m16-3v3"/>',
+ engine:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 3.5V8m0 8v4.5M3.5 12H8m8 0h4.5"/>',
+ panel:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m7-11-3 3 3 3"/>',
+ power:'<path d="M12 2v9m-5-6a9 9 0 1 0 10 0"/>',
+
  book:'<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>',
  reset:'<path d="M4 5v6h6M4 11a8.5 8.5 0 1 1 2 7"/>',
  fault:'<path d="M2 12h5l3-8 4 16 3-8h5"/>',
@@ -15,8 +20,8 @@ const icons={
  F1:'<path d="M1 12h22M5 8h14v8H5z"/>',
  C1:'<path d="M1 12h8m6 0h8M9 5v14m6-14v14"/>',
  S0:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/>',
- S1:'<path d="M2 16h4l12-5M18 16h4M9 6h6M12 6v7M4 15v2M20 15v2"/>',
- S2:'<path d="M2 16h4l12-5M18 16h4M9 6h6M12 6v7M4 15v2M20 15v2"/>',
+ S1:'<rect x="3" y="10" width="18" height="10" rx="2"/><path d="M7 10V5h10v5M12 13v4"/>',
+ S2:'<rect x="3" y="10" width="18" height="10" rx="2"/><path d="M7 10V5h10v5m-7 3v4m4-4v4"/>',
  D1:'<path d="M1 12h6M7 5v14l10-7zM17 5v14M17 12h6"/>',
  TH1:'<path d="M9 13V5a3 3 0 0 1 6 0v8a5 5 0 1 1-6 0zM12 9v8M18 5h2m-2 4h2"/><circle cx="12" cy="17" r="1"/>',
  L1:'<path d="M1 14h2c0-7 4.5-7 4.5 0 0-7 4.5-7 4.5 0 0-7 4.5-7 4.5 0 0-7 4.5-7 4.5 0h2"/>',
@@ -32,7 +37,7 @@ const icons={
 };
 const icon=id=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">'+icons[id]+'</svg>';
 const groups=[
- ['AC input',['V1','X1','C1']],['Protection',['F1','S0','TH1']],['Speed control',['S1','D1','S2']],['Motor & drive',['L1','M1','BR1','K1','MB1','CPL1','B1']]
+ ['Supply',['V1','X1','C1']],['Protection',['F1','S0','TH1']],['Speed control',['S1','D1','S2']],['Motor & drive',['L1','M1','BR1','K1','MB1','CPL1','B1']]
 ];
 const parts={
  V1:['AC source','Nameplate','The external supply is represented by a single sinusoidal source. One 50 Hz cycle takes 20 milliseconds. Its actual waveform was not measured.'],
@@ -71,7 +76,7 @@ function model(s){
  const states={V1:s.ac?'On':'Off',X1:s.ac?'Powered':'Off',C1:fused?'Connected':'Unpowered',F1:intact('F1')?'Intact':'Blown',
   S0:intact('S0')?'Closed':'Open',TH1:intact('TH1')?'Closed':'Tripped',S1:low?'Closed':'Open',S2:high?'Closed':'Open',
   D1:!low?(high?'Bypassed':'Idle'):active?'Half wave':'Idle',
-  BR1:active?'Conducting path':'Idle',K1:active?'Rotating':'At rest',MB1:active?'Rotating':'At rest',L1:active?'In series':'Idle',M1:active?(low?'Low':'High'):'Unpowered',CPBR1:active?'Conducting path':'Idle',K1:active?'Rotating':'At rest',MB1:active?'Rotating':'At rest',L1:active?'Engaged':'At rest',B1:active?(low?'Low':'High'):'At rest'};
+  BR1:active?'Conducting path':'Idle',K1:active?'Rotating':'At rest',MB1:active?'Rotating':'At rest',L1:active?'In series':'Idle',M1:active?(low?'Low':'High'):'Unpowered',CPL1:active?'Engaged':'At rest',B1:active?(low?'Low':'High'):'At rest'};
  const summary=!s.ac?'Supply off':s.fault?({TH1:'Thermal trip',F1:'Fuse open',S0:'Lid open'})[s.fault]:!active?'Motor off':low?'Low speed':'High speed';
  const flow=!s.ac?'Power is disconnected.':s.fault?({F1:'F1 interrupts the input before the capacitor.',S0:'S0 opens the path to both buttons.',TH1:'TH1 breaks the circuit before the motor.'})[s.fault]:
  !active?'Both speed contacts are open. The input remains live.':low?'S1 closed · D1 passes one half-cycle.':'S2 closed · Both half-cycles reach M1.';

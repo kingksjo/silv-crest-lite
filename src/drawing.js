@@ -2,11 +2,11 @@ const txt=(x,y,value,cls='sub')=>'<text class="'+cls+'" x="'+x+'" y="'+y+'">'+va
 const path=(d,cls='shape')=>'<path d="'+d+'" class="'+cls+'"/>';
 const ring=(r,x=0,y=0)=>'<circle r="'+r+'" cx="'+x+'" cy="'+y+'" class="metal"/>';
 const transform=(x,y,svg,angle=0)=>'<g transform="translate('+x+' '+y+') rotate('+angle+')">'+svg+'</g>';
-const node=(id,x,y,zone,body,rect)=>'<g class="unit" id="node-'+id+'" data-ref="'+id+'" data-zone="'+zone+'" role="button" tabindex="0" aria-label="'+id+' '+parts[id][0]+'"><g transform="translate('+x+' '+y+')"><rect class="hit" x="'+rect[0]+'" y="'+rect[1]+'" width="'+rect[2]+'" height="'+rect[3]+'" rx="9"/>'+body+'</g></g>';
+const node=(id,x,y,zone,body,rect)=>'<g class="unit" id="node-'+id+'" data-ref="'+id+'" data-zone="'+zone+'" role="button" tabindex="0" aria-label="'+id+' '+parts[id][0]+'"><g transform="translate('+x+' '+y+')"><rect class="hit" x="'+rect[0]+'" y="'+rect[1]+'" width="'+rect[2]+'" height="'+rect[3]+'" rx="4"/>'+body+'</g></g>';
 const dot=(x,y,net)=>'<circle class="joint" data-zone="'+net+'" cx="'+x+'" cy="'+y+'" r="4.5"/>';
 const terminal=(id,x,top,base)=>node(id,x,top,'inlet',ring(5)+ring(5,0,base-top)+txt(0,-29,'X1','mark')+txt(0,28,'L')+txt(0,base-top-16,'N'),[-23,-46,46,base-top+60]);
 const zone=(x,end,y,name)=>'<path class="zline" d="M'+x+' '+y+'H'+end+'"/><text class="zone" x="'+x+'" y="'+(y-12)+'" style="text-anchor:start">'+name+'</text>';
-const defs='<defs><linearGradient id="steel" x1="0" y1="0" x2="1" y2=".85"><stop stop-color="#f4f7fc"/><stop offset=".34" stop-color="#94a6b4"/><stop offset=".65" stop-color="#596a7a"/><stop offset="1" stop-color="#d6e6f4"/></linearGradient><radialGradient id="well"><stop stop-color="#414d59"/><stop offset=".68" stop-color="#1b2631"/><stop offset="1" stop-color="#0e141b"/></radialGradient><linearGradient id="hub"><stop stop-color="#8497a7"/><stop offset=".46" stop-color="#e9f0f4"/><stop offset="1" stop-color="#667a8c"/></linearGradient></defs>';
+const defs='<defs><linearGradient id="steel" x1="0" y1="0" x2="1" y2=".85"><stop stop-color="#f7f7f7"/><stop offset=".34" stop-color="#a2a2a2"/><stop offset=".65" stop-color="#676767"/><stop offset="1" stop-color="#e3e3e3"/></linearGradient><radialGradient id="well"><stop stop-color="#4b4b4b"/><stop offset=".68" stop-color="#242424"/><stop offset="1" stop-color="#131313"/></radialGradient><linearGradient id="hub"><stop stop-color="#939393"/><stop offset=".46" stop-color="#eeeeee"/><stop offset="1" stop-color="#767676"/></linearGradient></defs>';
 function source(x,y){
  return node('V1',x,y,'source',ring(28)+path('M-18 0Q-9 -22 0 0T18 0')+
  txt(0,-45,'V1','mark').replace('x="0"','x="-31"')+txt(0,54,'AC').replace('x="0"','x="-29"'),[-48,-64,90,130]);
@@ -31,15 +31,15 @@ function motor(x,y){
  let brushes='<rect x="-46" y="-7" width="9" height="14" class="metal"/><rect x="-7" y="37" width="14" height="9" class="metal"/>';
  return node('M1',x,y,'motor',txt(0,-71,'M1','mark')+txt(0,-51,'Armature')+ring(36)+brushes+
  '<g id="rotor">'+Array.from({length:12},(_,k)=>transform(0,0,'<path stroke="currentColor" stroke-width="3.6" d="M-5 -29Q0 -30 5 -29"/>',k*30)).join('')+'</g>'+
- '<text y="9" style="font:600 26px Arial;fill:currentColor">M</text>',[-51,-92,101,143]);
+ '<text y="9" style="font:600 26px Geist,Arial;fill:currentColor">M</text>',[-51,-92,101,143]);
 }
 function coupling(x,y){
  return node('CPL1',x,y,'shaft',txt(0,-34,'CPL1','mark')+path('M-11 -16H-3V16H-11ZM3 -16H11V16H3Z')+'<g id="shaftMark"><path d="M-10 0h6M4 0h6" stroke="currentColor" stroke-width="3"/></g>'+txt(0,39,'Drive'),[-31,-52,62,105]);
 }
 function blades(x,y,r=1){
- const blade='<path d="M-6 -5C-23 -27 -5 -43 29 -41Q7 -31 8 -6Z" fill="url(#steel)" stroke="#d3dfe8" stroke-width=".9"/><path d="M8 -6Q7 -31 29 -41Q2 -32 3 -10Z" fill="#f3f8fd" opacity=".82"/>';
- const ticks=Array.from({length:48},(_,i)=>'<path transform="rotate('+i*7.5+')" d="M0 -67v'+(i%4===0?6:3)+'" stroke="'+(i%4===0?'#adbcca':'#526476')+'" stroke-width="1.3"/>').join('');
- return node('B1',x,y,'shaft',txt(0,-(r*67+21),'B1','mark')+'<g transform="scale('+r+')">'+ticks+'<circle r="55" stroke="#48596a" stroke-width="2" fill="url(#well)"/><circle r="51" fill="none" stroke="#6b7d8b" stroke-width=".8"/><g id="blades">'+[0,90,180,270].map(a=>transform(0,0,blade,a)).join('')+'<circle r="12" fill="url(#hub)" stroke="#0d1319" stroke-width="2"/><path fill="#21313d" d="M-7 0l3.5 -6h7L7 0l-3.5 6h-7Z"/><circle r="3" fill="currentColor"/></g></g>'+txt(0,67*r+25,'Four blades'),[-(r*67+5),-(r*67+40),r*134+10,r*134+78]);
+ const blade='<path d="M-6 -5C-23 -27 -5 -43 29 -41Q7 -31 8 -6Z" fill="url(#steel)" stroke="#dcdcdc" stroke-width=".9"/><path d="M8 -6Q7 -31 29 -41Q2 -32 3 -10Z" fill="#f7f7f7" opacity=".82"/>';
+ const ticks=Array.from({length:48},(_,i)=>'<path transform="rotate('+i*7.5+')" d="M0 -67v'+(i%4===0?6:3)+'" stroke="'+(i%4===0?'#b9b9b9':'#616161')+'" stroke-width="1.3"/>').join('');
+ return node('B1',x,y,'shaft',txt(0,-(r*67+21),'B1','mark')+'<g transform="scale('+r+')">'+ticks+'<circle r="55" stroke="#565656" stroke-width="2" fill="url(#well)"/><circle r="51" fill="none" stroke="#797979" stroke-width=".8"/><g id="blades">'+[0,90,180,270].map(a=>transform(0,0,blade,a)).join('')+'<circle r="12" fill="url(#hub)" stroke="#121212" stroke-width="2"/><path fill="#2e2e2e" d="M-7 0l3.5 -6h7L7 0l-3.5 6h-7Z"/><circle r="3" fill="currentColor"/></g></g>'+txt(0,67*r+25,'Four blades'),[-(r*67+5),-(r*67+40),r*134+10,r*134+78]);
 }
 let mobile=false,view='circuit';
 function draw(){
@@ -66,7 +66,7 @@ function draw(){
   partsSVG=source(64,244)+terminal('X1',128,131,362)+fuse(196,131)+cap(252,249)+contact('S0',320,131,'guard','Interlock','lid')+
     contact('S1',465,131,'lo','Low')+diode(589,131,false)+contact('S2',526,279,'hi','High')+
     contact('TH1',732,205,'motor','Thermal','thermal')+field(737,362)+motor(855,205)+coupling(930,205)+blades(1034,205);
-  base+=txt(978,340,'MECHANICAL','tiny')+txt(978,361,'OUTPUT','tiny');
+  
  }else{
   svg.setAttribute('viewBox','0 0 470 784');
   base+=zone(16,454,39,'01   INPUT & PROTECTION')+zone(162,399,301,'02   SPEED SELECTOR')+zone(103,454,544,'03   MOTOR & DRIVE');
@@ -83,7 +83,7 @@ function draw(){
     contact('S1',341,370,'lo','Low')+diode(204,370,true)+contact('S2',258,470,'hi','High')+
     contact('TH1',121,615,'motor','Thermal','thermal')+field(145,722)+motor(237,642)+coupling(311,642)+blades(406,642,.84);
  }
- const content=defs+base+'<g id="dots" class="particles">'+particles+'</g>'+partsSVG;
+ const content=defs+base+'<g id="dots" class="particles"><g class="outlines">'+particles+'</g>'+particles+'</g>'+partsSVG;
  svg.innerHTML='<g id="electric">'+content+'</g><g id="mechanical">'+mechanical(mobile)+'</g>';
  for(const el of svg.querySelectorAll('#mechanical .unit'))el.id='mot-'+el.dataset.ref;
  applyView();
@@ -102,16 +102,16 @@ function mechanical(small){
  
  
  const stator=repeat(2,i=>transform(0,0,
-  '<path d="M-75 -118Q0 -178 75 -118L48 -82Q0 -109 -48 -82Z" fill="#31404c" stroke="#8495a4" stroke-width="2"/>'+
-  repeat(8,k=>'<rect x="-56" y="'+(-134+k*4.8)+'" width="112" height="4.6" rx="2.3" fill="url(#copper)" stroke="#553322" stroke-width=".8"/>')+
-  '<path d="M-53 -88Q0 -120 53 -88L47 -75Q0 -100 -47 -75Z" fill="#657888" stroke="#919eaa"/>',180*i));
- const rotor='<g id="rotorFace"><circle r="81" fill="#394753" stroke="#9dadbc" stroke-width="2"/>'+
-  repeat(12,i=>transform(0,0,'<path d="M-12 -76H12L8 -57H-8Z" fill="#1a2229" stroke="#0c1116" stroke-width="1"/><path d="M-6 -74H6L4 -60H-4Z" fill="url(#copper)"/>',30*i))+
-  '<circle r="54" fill="#12161b"/>'+repeat(12,i=>transform(0,0,'<path class="bar" d="M-12.2 -49 A50.5 50.5 0 0 1 12.2 -49 L6 -25Q0 -27 -6 -25Z" fill="url(#copper)"/>',30*i))+
-  '<circle r="24" fill="url(#steel)"/><path d="M-11 -7L0 -13 11 -7 11 7 0 13 -11 7Z" fill="#17212a"/><circle r="6" fill="#adbdc8"/></g>';
- const brush=repeat(2,i=>transform(0,0,'<rect x="50" y="-13" width="42" height="26" fill="#2b333b" stroke="#afbac6" stroke-width="1.5"/><path d="M56 -13v26" id="face'+i+'" stroke-width="6"/><path d="M93 0h5l4 -8 6 16 6 -16 6 16 6 -16 5 8h13" stroke="#abc1cb" fill="none" stroke-width="2"/><path d="M86 -17h50v34H86" stroke="#6b8092" stroke-width="2" fill="none"/>',i*180));
+  '<path d="M-75 -118Q0 -178 75 -118L48 -82Q0 -109 -48 -82Z" fill="#3d3d3d" stroke="#929292" stroke-width="2"/>'+
+  repeat(8,k=>'<rect x="-56" y="'+(-134+k*4.8)+'" width="112" height="4.6" rx="2.3" fill="url(#copper)" stroke="#2d3235" stroke-width=".8"/>')+
+  '<path d="M-53 -88Q0 -120 53 -88L47 -75Q0 -100 -47 -75Z" fill="#747474" stroke="#9b9b9b"/>',180*i));
+ const rotor='<g id="rotorFace"><circle r="81" fill="#444444" stroke="#aaaaaa" stroke-width="2"/>'+
+  repeat(12,i=>transform(0,0,'<path d="M-12 -76H12L8 -57H-8Z" fill="#202020" stroke="#101010" stroke-width="1"/><path d="M-6 -74H6L4 -60H-4Z" fill="url(#copper)"/>',30*i))+
+  '<circle r="54" fill="#151515"/>'+repeat(12,i=>transform(0,0,'<path class="bar" d="M-12.2 -49 A50.5 50.5 0 0 1 12.2 -49 L6 -25Q0 -27 -6 -25Z" fill="url(#copper)"/>',30*i))+
+  '<circle r="24" fill="url(#steel)"/><path d="M-11 -7L0 -13 11 -7 11 7 0 13 -11 7Z" fill="#1f1f1f"/><circle r="6" fill="#b9b9b9"/></g>';
+ const brush=repeat(2,i=>transform(0,0,'<rect x="50" y="-13" width="42" height="26" fill="#313131" stroke="#b8b8b8" stroke-width="1.5"/><path d="M56 -13v26" id="face'+i+'" stroke-width="6"/><path d="M93 0h5l4 -8 6 16 6 -16 6 16 6 -16 5 8h13" stroke="#bcbcbc" fill="none" stroke-width="2"/><path d="M86 -17h50v34H86" stroke="#7c7c7c" stroke-width="2" fill="none"/>',i*180));
  const end=zone(17,453,34,'01   END VIEW  /  COMMUTATOR')+
-  transform(235,213,'<circle r="154" fill="url(#well)" stroke="#506374" stroke-width="3"/><circle r="146" stroke="#334659" fill="none" stroke-width="5"/>'+stator+rotor+brush+
+  transform(235,213,'<circle r="154" fill="url(#well)" stroke="#5f5f5f" stroke-width="3"/><circle r="146" stroke="#424242" fill="none" stroke-width="5"/>'+stator+rotor+brush+
   '<g style="font:bold 15px var(--mono)"><text id="north" y="-107"></text><text id="south" y="120"></text></g>')+
   label('L1',66,84,'Field coil','M115 100H144L195 108')+
   label('M1',401,84,'Armature','M351 100H331L287 160')+
@@ -119,28 +119,28 @@ function mechanical(small){
   label('K1',405,343,'Copper bars','M368 319L318 291L269 241');
  const drive=zone(17,453,34,'02   SIDE VIEW  /  BLADE DRIVE')+
   '<g transform="translate(234 0)">'+
-  '<path d="M-55 67h110v58H-55Z" fill="#293946" stroke="#788a97" stroke-width="1.7"/>'+
+  '<path d="M-55 67h110v58H-55Z" fill="#363636" stroke="#868686" stroke-width="1.7"/>'+
   '<rect x="-12" y="51" width="24" height="280" rx="4" fill="url(#hub)"/>'+
-  '<path d="M-54 77h34v40h-34zM20 77h34v40H20z" fill="#10171c" stroke="#b1c2ce" stroke-width="4"/>'+
+  '<path d="M-54 77h34v40h-34zM20 77h34v40H20z" fill="#151515" stroke="#bebebe" stroke-width="4"/>'+
   repeat(2,i=>'<circle cx="'+(i?37:-37)+'" cy="97" r="12" fill="url(#steel)"/>')+
-  '<rect x="-41" y="148" width="82" height="53" rx="6" fill="url(#steel)" stroke="#ced6df" stroke-width="1.3"/>'+
-  '<g id="splines">'+repeat(8,i=>'<path stroke="#1e3040" d="M0 153v42"/>')+'</g>'+
-  '<path d="M-41 174H41" stroke="#10151b" stroke-width="3"/>'+
-  '<path d="M-169 221L-159 324Q-158 357 -122 357H122Q158 357 159 324L169 221" stroke="#798b9a" stroke-width="4" fill="none"/>'+
-  '<path d="M-173 221h346" stroke="#4a606f" stroke-width="5"/>'+
+  '<rect x="-41" y="148" width="82" height="53" rx="6" fill="url(#steel)" stroke="#d5d5d5" stroke-width="1.3"/>'+
+  '<g id="splines">'+repeat(8,i=>'<path stroke="#2c2c2c" d="M0 153v42"/>')+'</g>'+
+  '<path d="M-41 174H41" stroke="#141414" stroke-width="3"/>'+
+  '<path d="M-169 221L-159 324Q-158 357 -122 357H122Q158 357 159 324L169 221" stroke="#878787" stroke-width="4" fill="none"/>'+
+  '<path d="M-173 221h346" stroke="#5b5b5b" stroke-width="5"/>'+
   '<rect x="-17" y="224" width="34" height="111" rx="6" fill="url(#hub)"/>'+
-  repeat(4,i=>'<path class="knife" d="M0 -4Q77 -1 137 -14Q114 1 0 6Z" fill="url(#steel)" stroke="#c1d0d8" stroke-width="1.4"/>')+
+  repeat(4,i=>'<path class="knife" d="M0 -4Q77 -1 137 -14Q114 1 0 6Z" fill="url(#steel)" stroke="#cccccc" stroke-width="1.4"/>')+
   '<circle cy="338" r="9" fill="url(#steel)"/></g>'+
   label('MB1',74,89,'Bearing','M126 90H176L196 97')+
   label('CPL1',397,172,'Coupling','M346 172H276')+
   label('B1',72,175,'Blades','M94 200L145 241L207 266')+
   txt(234,384,'ROTATION  /  ILLUSTRATIVE','tiny');
- return '<defs><linearGradient id="copper"><stop stop-color="#925c37"/><stop offset=".45" stop-color="#edb57a"/><stop offset="1" stop-color="#9e653c"/></linearGradient></defs>'+
- (small?transform(0,0,end)+transform(0,390,drive):transform(41,19,end)+transform(610,19,drive)+'<path d="M560 43V392" stroke="#394653" stroke-dasharray="3 6"/>');
+ return '<defs><linearGradient id="copper"><stop stop-color="#575c61"/><stop offset=".45" stop-color="#c5ccd1"/><stop offset="1" stop-color="#71777f"/></linearGradient></defs>'+
+ (small?transform(0,0,end)+transform(0,390,drive):transform(41,19,end)+transform(610,19,drive)+'<path d="M560 43V392" stroke="#444444" stroke-dasharray="3 6"/>');
 }
 function animateMotor(v){
  const a=state.angle,rad=a*Math.PI/180,live=Math.abs(v)>.0001;
- const plus=live?'#ffcc70':'#647381',minus=live?'#66dce6':'#647381';
+ const plus=live?'#f2f7ff':'#707070',minus=live?'#93a4b6':'#707070';
  const c=v>0?plus:minus,d=v>0?minus:plus;
  $('rotorFace').setAttribute('transform','rotate('+a+')');
  $('face0').setAttribute('stroke',d);$('face1').setAttribute('stroke',c);
@@ -149,7 +149,7 @@ function animateMotor(v){
   bar.setAttribute('fill',pos===3?d:pos===9?c:'url(#copper)');
  }
  for(const [i,id] of ['north','south'].entries()){
-  const pole=$(id);write(pole,!live?'–':(v>0)!==!!i?'N':'S');pole.style.fill='#0f151b';pole.style.fontWeight='bold';
+  const pole=$(id);write(pole,!live?'–':(v>0)!==!!i?'N':'S');pole.style.fill='#141414';pole.style.fontWeight='bold';
  }
  for(const [i,k] of knives.entries()){
   const theta=rad+i*Math.PI/2,depth=Math.sin(theta);

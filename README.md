@@ -21,3 +21,9 @@ Run `node verify.cjs` from this folder with Playwright and Chromium installed to
 ## Extending the demonstration
 
 Use the part references as object IDs in a 3D assembly. The circuit and motor view share the same state. The electrical phase controls the voltage and commutator indications. Mechanical angle and normalized speed are independent illustrative variables. The model does not predict physical RPM, energy consumption, faults or inverter compatibility.
+
+## Appearance and trace controls
+
+See DESIGN.md for the matte-black and frost-white palette, type and spacing. Geist is embedded for offline use under the SIL Open Font License in src/fonts/OFL.txt and the built HTML.
+
+Select the panel button beside Components to fold the desktop component list. The upper voltage channel represents the supply and the lower one represents the motor. During playback the last 40 ms of simulated voltage scroll from right to left. Pause freezes the trace. Dragging moves a phase probe under the current settings. Resume starts from that phase. Step advances 30 degrees. The time base and drawing logic for both channels are in src/scope.js.
