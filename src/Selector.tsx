@@ -17,7 +17,15 @@ export const motors = [
   'data:image/webp;base64,ARMATURE_RENDER',
   'data:image/webp;base64,BRUSHLESS_RENDER',
 ]
-export function Selector({ choose, live }: { choose: (s: System) => void; live: () => void }) {
+export function Selector({
+  choose,
+  live,
+  studio,
+}: {
+  studio: () => void
+  choose: (s: System) => void
+  live: () => void
+}) {
   const [compare, setCompare] = useState(false)
   return (
     <div className="chooser">
@@ -81,12 +89,20 @@ export function Selector({ choose, live }: { choose: (s: System) => void; live: 
             </motion.button>
           ))}
         </div>
-        <button className="launchPair" id="compareLive" onClick={live}>
-          <Icon name="chart" />
-          <strong>Compare live</strong>
-          <span>Run both systems under the same load</span>
-          <Icon name="arrow" />
-        </button>
+        <div className="launches">
+          <button className="launchPair" id="studio" onClick={studio}>
+            <Icon name="cube" />
+            <strong>3D studio</strong>
+            <span>Explore both assemblies</span>
+            <Icon name="arrow" />
+          </button>
+          <button className="launchPair" id="compareLive" onClick={live}>
+            <Icon name="chart" />
+            <strong>Compare live</strong>
+            <span>Run a shared load test</span>
+            <Icon name="arrow" />
+          </button>
+        </div>
         <p className="footnote">
           <Icon name="info" />
           Both circuits are illustrative. The original wiring and proposed performance are unverified.

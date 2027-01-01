@@ -1,0 +1,78 @@
+const { chromium } = require('playwright')
+const check = require('node:assert/strict')
+const fs = require('node:fs')
+;(async () => {
+  const b = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH,
+    args: ['--enable-unsafe-swiftshader'],
+  })
+  try {
+    const page = await b.newPage({ viewport: { width: 1280, height: 820 }, reducedMotion: 'reduce' })
+    page.setDefaultTimeout(30000)
+    const errors = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    page.on('console', (m) => {
+      if (m.type() === 'error') errors.push(m.text().slice(0, 260))
+    })
+    await page.context().setOffline(true)
+    await page.setContent(fs.readFileSync('silver-crest.html', 'utf8'))
+    const click = (sel) => page.locator(sel).click()
+    const button = (name) => page.getByRole('button', { name, exact: true }).click()
+    const text = (sel) => page.locator(sel).textContent()
+    await click('#studio')
+    await page.waitForFunction(() => document.querySelector('.viewport3 canvas')?.width > 350)
+    check.deepEqual(errors, [])
+    await page.mouse.move(0, 0)
+    await page.screenshot({ path: 'studio-preview.png' })
+    console.log('Cutaway mounted')
+    await button('Component labels')
+    await click('[data-spot=M1]')
+    check.match(await text('.part3'), /Armature/)
+    await button('Close component')
+    await button('Component labels')
+    await button('Motor')
+    await button('Optimized')
+    await button('Zoom in')
+    await button('Reset camera')
+    await button('Exploded')
+    check(await page.isDisabled('.primary3'))
+    await button('Exterior')
+    await button('Both')
+    await page.selectOption('[aria-label="Shared load"]', 'Dense yam')
+    await button('Advance 0.1 second')
+    check.equal(await text('.timeline3 time'), '00:00.1')
+    await button('Jam blades')
+    check.match(await text('.cards3'), /Energized stall/)
+    check.match(await text('.cards3'), /Jam locked/)
+    for (let i = 0; i < 5; i++) await button('Advance 0.1 second')
+    check.doesNotMatch(await text('.cards3'), /Energized stall/)
+    await button('Clear jam')
+    await page.selectOption('[aria-label="Safety condition"]', 'S0')
+    check.match(await text('.cards3'), /Lid open/)
+    await page.selectOption('[aria-label="Safety condition"]', '')
+    await button('Blades')
+    await button('Existing')
+    await button('Start both')
+    await page.waitForFunction(() => document.querySelector('.timeline3 time').textContent > '00:00.9')
+    await button('Pause')
+    check.deepEqual(errors, [])
+    console.log('Motion, gear views, safety, jam and restart passed')
+    await button('3D guide')
+    check(await page.isVisible('.help3'))
+    await button('Close guide')
+    for (const width of [1100, 901, 768, 390, 320]) {
+      await page.setViewportSize({ width, height: 785 })
+      await page.waitForTimeout(140)
+      check(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        width + ' width',
+      )
+    }
+    await button('Back to systems')
+    check(await page.isVisible('#compareLive'))
+    check.deepEqual(errors, [])
+    console.log('Offline studio and responsive checks passed')
+  } finally {
+    await b.close()
+  }
+})()

@@ -1,3 +1,4 @@
+import { Studio } from './studio/Studio'
 import { Schematic } from './Schematic'
 import { Selector, type System } from './Selector'
 import { DriveStatus, DriveNote } from './DrivePanel'
@@ -190,6 +191,15 @@ function Workbench({ back, compare }: { back: () => void; compare: () => void })
 function Application() {
   const [system, setSystem] = useState<System | null>(null)
   const [session] = useState(() => new Session(matchMedia('(prefers-reduced-motion: reduce)').matches))
+  const [studio, showStudio] = useState(() => window.location.hash === '#3d')
+  useEffect(() => {
+    const sync = () => {
+      showStudio(window.location.hash === '#3d')
+      window.scrollTo(0, 0)
+    }
+    window.addEventListener('hashchange', sync)
+    return () => window.removeEventListener('hashchange', sync)
+  }, [])
   const [pair, showPair] = useState(false)
   function compare() {
     showPair(true)
@@ -203,6 +213,15 @@ function Application() {
     setSystem(next)
     window.scrollTo(0, 0)
   }
+  if (studio)
+    return (
+      <Studio
+        back={() => {
+          showStudio(false)
+          if (window.location.hash === '#3d') window.location.hash = ''
+        }}
+      />
+    )
   if (pair)
     return (
       <Compare
@@ -213,7 +232,17 @@ function Application() {
         }}
       />
     )
-  if (!system) return <Selector choose={choose} live={compare} />
+  if (!system)
+    return (
+      <Selector
+        studio={() => {
+          showStudio(true)
+          window.scrollTo(0, 0)
+        }}
+        choose={choose}
+        live={compare}
+      />
+    )
   return (
     <SimulationContext.Provider value={machines[system]}>
       <Workbench compare={compare} key={system} back={() => choose(null)} />

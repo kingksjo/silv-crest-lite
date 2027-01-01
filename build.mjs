@@ -20,6 +20,7 @@ async function bundle() {
     read('src/monitor.css')
   const license = [
     'src/fonts/OFL.txt',
+    'node_modules/three/LICENSE',
     ...['react', 'react-dom', 'scheduler', 'motion', 'framer-motion', 'motion-dom', 'motion-utils'].map(
       (name) => 'node_modules/' + name + '/LICENSE' + (name.includes('motion') ? '.md' : ''),
     ),

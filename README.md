@@ -8,6 +8,8 @@ The opening screen offers the reconstructed two-speed processor and a proposed d
 
 **Compare live** runs an independent pair of models. You can also use Compare beneath either drawing. Returning to a previous workbench restores its operating state.
 
+**3D studio** opens a synchronized pair of interactive assemblies. Choose Exterior, Cutaway, Exploded, Motor or Blades and enable reference designators in the zoom toolbar. See [the studio guide](STUDIO.md) for controls, modeling assumptions, the Blender scenes and export instructions.
+
 ## Compare a shared load
 
 Both systems start with an empty bowl, take yam at 3 s, encounter denser pieces at 9 s and return to the lighter load at 15 s. The blades jam at 20 s and the clock pauses at 23 s. Replay test resets the counters and preserves the selected speed and power budget. Use a load button to take over manually, or New manual test to start over with the current load. After a jam, clear it and start both drives explicitly.

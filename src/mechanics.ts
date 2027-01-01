@@ -22,6 +22,7 @@ export class Rotor {
   torque = 0
   work = 0
   heat = 0
+  temperatureRise = 0
   friction = 0
   impact = 0
   electrical = 0
@@ -82,6 +83,14 @@ export class Rotor {
     this.work += cut * distance
     this.friction += loss * distance
     this.electrical += this.watts * dt
-    this.heat += this.watts * dt - torque * distance
+    const waste = this.watts * dt - torque * distance
+    this.heat += waste
+    // Illustrative single body. Identical assumptions isolate the effect of
+    // differing drive losses. Never used to trigger a protection event.
+    if (dt > 0) {
+      const conductance = 1.5 + (3 * (start + this.omega)) / (2 * rated)
+      const response = -Math.expm1((-dt * conductance) / 400)
+      this.temperatureRise += response * (waste / (dt * conductance) - this.temperatureRise)
+    }
   }
 }

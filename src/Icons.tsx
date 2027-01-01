@@ -1,4 +1,7 @@
 const icons = {
+  cube: <path d="M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5M12 12v10" />,
+  section: <path d="M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5M12 12v10M7 9v10m6-4 8-5m-8 9 8-5" />,
+  layers: <path d="m12 2 10 5-10 5L2 7l10-5ZM2 12l10 5 10-5M2 17l10 5 10-5" />,
   arrow: <path d="M3 12h17m-7-7 7 7-7 7" />,
   chart: <path d="M3 3v18h18M6 15l5-6 4 3 6-8" />,
   RV1: <path d="M12 2v4m0 12v4M8 6h8v12H8zM4 19l16-14h-4" />,
